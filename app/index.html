@@ -345,7 +345,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- MES -->
 <section id="mes">
  <div class="card"><h2>Resumo do mês <input id="m-mes" type="month" style="width:auto;display:inline-block;font-size:16px"></h2><div class="kpis" id="m-kpis"></div></div>
- <div class="card"><h3>Limite do MEI no ano (R$ 81.000)</h3><div id="m-limite"></div></div>
+ <div class="card"><h3 id="m-lim-tit">Limite do MEI no ano</h3><div id="m-limite"></div></div>
  <div class="card"><button class="big sec" id="m-gr" style="margin-top:0">📈 Ver os gráficos do mês (vendas e margem)</button></div>
  <div class="card"><h3>Vendas por dia</h3><div id="m-dias"></div></div>
  <div class="card"><h3>Entradas e saídas por MEI</h3><div id="m-meis"></div></div>
@@ -403,7 +403,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.14 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.14.1 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1096,7 +1096,7 @@ function render(){
  const tot=vm.reduce((a,v)=>a+v.valor,0),cus=vm.reduce((a,v)=>a+(v.custo||0),0);
  $("#m-kpis").innerHTML=`<div class="kpi"><b>${brl(tot)}</b><span>Vendas do mês (${vm.length})</span></div><div class="kpi"><b>${brl(vm.filter(v=>v.mei==="mei1").reduce((a,v)=>a+v.valor,0))}</b><span>${esc(D.cfg.mei1)}</span></div><div class="kpi"><b>${brl(vm.filter(v=>v.mei==="mei2").reduce((a,v)=>a+v.valor,0))}</b><span>${esc(D.cfg.mei2)}</span></div><div class="kpi"><b>${brl(tot-cus)}</b><span>Lucro bruto (só produtos com custo)</span></div><div class="kpi aviso"><b>${brl(rm.reduce((a,v)=>a+v.valor,0))}</b><span>Recebido de crediário</span></div><div class="kpi aviso"><b>${brl(snm.reduce((a,v)=>a+v.valor,0))}</b><span>Sinais de reservas e encomendas</span></div><div class="kpi ${vm.some(v=>!v.nf)?"alerta":""}"><b>${vm.filter(v=>!v.nf).length}</b><span>Vendas do mês sem nota registrada</span></div><div class="kpi alerta"><b>${brl(sm.filter(s=>s.tipo==="casa").reduce((a,s)=>a+s.valor,0))}</b><span>Retiradas para a casa</span></div><div class="kpi alerta"><b>${brl(sm.filter(s=>s.tipo==="loja").reduce((a,s)=>a+s.valor,0))}</b><span>Despesas da loja</span></div>`;
  const ano=mm.slice(0,4);const anoV=k=>D.vendas.filter(v=>v.data.startsWith(ano)&&v.mei===k&&!v.recebimento).reduce((a,v)=>a+v.valor,0);
- $("#m-limite").innerHTML=["mei1","mei2"].map(k=>{const t=anoV(k),pc=Math.min(100,t/81000*100);return `<p><b>${esc(meiNome(k))}</b>: ${brl(t)} em ${ano} (${pc.toFixed(0)}% do limite)</p><div class="bar"><i style="width:${pc}%;background:${pc>80?"var(--r)":"var(--v)"}"></i></div>`}).join("")+`<p class="muted">Conta só o que foi registrado neste app. Vendas no crediário contam no dia da venda.</p>`;
+ $("#m-lim-tit").textContent="Limite do MEI no ano ("+brl(tetoMEI(ano))+")";$("#m-limite").innerHTML=["mei1","mei2"].map(k=>{const t=anoV(k),pc=Math.min(100,t/tetoMEI(ano)*100);return `<p><b>${esc(meiNome(k))}</b>: ${brl(t)} em ${ano} (${pc.toFixed(0)}% do limite)</p><div class="bar"><i style="width:${pc}%;background:${pc>80?"var(--r)":"var(--v)"}"></i></div>`}).join("")+`<p class="muted">Conta só o que foi registrado neste app. Vendas no crediário contam no dia da venda.</p>`;
  const porDia={};vm.forEach(v=>porDia[v.data]=(porDia[v.data]||0)+v.valor);const mx=Math.max(1,...Object.values(porDia));
  $("#m-dias").innerHTML=Object.keys(porDia).sort().map(d=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:60px">${fdata(d).slice(0,5)}</span><div class="bar" style="flex:1"><i style="width:${porDia[d]/mx*100}%"></i></div><span class="num" style="width:120px">${brl(porDia[d])}</span></div>`).join("")||'<p class="muted">Sem vendas no mês.</p>';
  const cm=(D.compras||[]).filter(c=>c.data.startsWith(mm));
@@ -1341,6 +1341,8 @@ window.agendarNuvem=()=>{if(!D.cfg.nuvemUrl)return;clearTimeout(NV.t);NV.t=setTi
 window.addEventListener("online",()=>sincronizar(false));setInterval(()=>sincronizar(false),5*60000);setTimeout(()=>sincronizar(false),3000);
 $("#nv-agora").onclick=()=>{D.cfg.nuvemUrl=$("#nv-url").value.trim();D.cfg.nuvemChave=$("#nv-chave").value.trim();localStorage.setItem(KEY,JSON.stringify(D));sincronizar(true)};
 $("#a-salvar").onclick=()=>{lerCredFr();D.cfg.credConv=$("#a-credconv").value==="1";D.cfg.credEnt=Math.max(0,Number($("#a-credent").value)||0);D.cfg.credMax=Math.max(1,Number($("#a-credmax").value)||1);D.cfg.credAcr=Math.max(0,Number($("#a-credacr").value)||0);D.cfg.credLimCli=Math.max(0,Number($("#a-credlimcli").value)||0);["loja","cidade","fone","cnpj1","ie1","cnpj2","ie2","alexzap","remoto","insta","tiktok","pix1","pix2"].forEach(k=>D.cfg[k]=$("#a-"+k).value.trim());D.cfg.endereco=$("#a-end").value.trim();D.cfg.mei1=$("#a-mei1").value.trim()||"MEI 1";D.cfg.mei2=$("#a-mei2").value.trim()||"MEI 2";D.cfg.multa=Math.min(2,Number($("#a-multa").value)||0);D.cfg.credLim=Math.max(0,Math.min(100,Number($("#a-credlim").value)||35));D.cfg.frentes=$("#a-frentes").value.split(",").map(x=>x.trim()).filter(Boolean);if(!D.cfg.frentes.length)D.cfg.frentes=["Loja geral"];save();$("#v-mei").innerHTML="";render();toast("Ajustes salvos")};
+/* v1.14.1: teto do MEI por ano (LC 238/2026: R$ 81 mil até 2026, R$ 110 mil em 2027, R$ 140 mil de 2028 em diante). Ajustes pode mudar. */
+function tetoMEI(a){a=Number(a)||new Date().getFullYear();const c=Number((D.cfg.teto||{})[a]);if(c>0)return c;return a<=2026?81000:a===2027?110000:140000}
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
 function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);const t=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();if(!t)return;
