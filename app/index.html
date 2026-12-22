@@ -107,7 +107,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
  <div class="card" id="i-recados" style="display:none;border:3px solid #4a148c"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
   <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
-  <button class="acao" data-ia="falar" style="background:#4a148c"><span class="ic">🎙️</span><span>Falar com o sistema<small>produto sem cadastro, dúvida ou pedido: grave um áudio ou fale e o celular escreve</small></span></button>
+  <button class="acao" data-ia="falar" style="background:#4a148c"><span class="ic">🎙️</span><span>Falar com o sistema<small>grave um áudio ou escreva; as respostas ficam guardadas na conversa</small></span></button>
   <button class="acao" data-ia="vender"><span class="ic">🛒</span><span>Vender<small>dinheiro, Pix, cartão ou crediário</small></span></button>
   <button class="acao" data-ia="crediario" style="background:#8a6d00"><span class="ic">📒</span><span>Recebi uma parcela<small>cliente veio pagar o crediário</small></span></button>
   <button class="acao" data-ia="recepcao" style="background:#1f5fbf"><span class="ic">📦</span><span>Chegou mercadoria<small>com a nota do fornecedor na mão</small></span></button>
@@ -267,7 +267,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <button class="big" id="fa-enviar" style="display:none">✅ Enviar para o sistema</button>
   <p id="fa-st" class="muted" style="font-size:17px"></p>
  </div>
- <div class="card"><h3>O que você já mandou hoje</h3><div id="fa-lista"></div></div>
+ <div class="card" id="fa-conversa"><h3>💬 Nossa conversa</h3><p class="muted" style="font-size:16px">Tudo o que você mandou e todas as respostas ficam guardados aqui, inteiros. O mais novo fica em cima.</p><div id="fa-lista"></div><button class="big sec" id="fa-mais" style="display:none">Ver mensagens mais antigas</button></div>
 </section>
 <section id="fotos">
  <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
@@ -444,7 +444,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.18 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.19 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1439,12 +1439,23 @@ $("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.aud
  if(txt)fila.push({...base,fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});
  if(!salvaFila(fila))return;(D.falas=D.falas||[]).push({data:hoje(),hora:base.hora,audio:!!FA.audio,txt});save();
  FA.audio=null;$("#fa-txt").value="";$("#fa-ouvir").style.display="none";$("#fa-grava").textContent="🎙️ Gravar áudio";$("#fa-tempo").textContent="";faPronto();
- $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado. A resposta aparece no Início.";renderFalas()};
-function renderFalas(){const h=(D.falas||[]).filter(f=>f.data===hoje());$("#fa-lista").innerHTML=h.length?h.map(f=>`<p>${f.hora} · ${f.audio?"🎙️ áudio":""}${f.audio&&f.txt?" + ":""}${f.txt?"✍️ "+esc(f.txt.slice(0,80)):""}</p>`).join(""):'<p class="muted">Nada ainda hoje.</p>';
+ $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado. A resposta aparece no Início e fica guardada em Nossa conversa, aqui embaixo.";renderFalas()};
+let FA_N=15;
+function renderFalas(){
+ const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
+  .sort((a,b)=>(b.data+b.hora+b.k).localeCompare(a.data+a.hora+a.k));
+ const ver=it.slice(0,FA_N);
+ $("#fa-lista").innerHTML=ver.length?ver.map(x=>x.de==="voce"
+  ?`<div style="margin:10px 0 10px 12%;background:#E8F5E9;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">Você · ${fdata(x.data)} ${x.hora}</p>${x.audio?'<p style="margin:0;font-size:18px">🎙️ mandou um áudio</p>':""}${x.txt?`<p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p>`:""}</div>`
+  :`<div style="margin:10px 12% 10px 0;background:#F3E5F5;border:2px solid #4a148c;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">💬 Sistema · ${fdata(x.data)} ${x.hora}${x.lido?"":" · <b>novo</b>"}</p><p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p><button class="big sec" style="margin-top:8px;font-size:17px" data-rcresp="${x.id}">↩️ Responder ou pedir ajuste</button></div>`).join(""):'<p class="muted">Ainda não tem conversa. Grave um áudio ou escreva acima.</p>';
+ $("#fa-mais").style.display=it.length>FA_N?"":"none";
+ document.querySelectorAll("[data-rcresp]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rcresp);const t=$("#fa-txt");t.value="Sobre a resposta de "+fdata(x.data)+(x.hora?" "+x.hora:"")+": ";faPronto();t.scrollIntoView({behavior:"smooth",block:"center"});t.focus()});
  const r=(D.recados||[]).filter(x=>!x.lido);$("#i-recados").style.display=r.length?"":"none";
- $("#i-recados").innerHTML=r.length?`<h2>💬 Recado do sistema</h2>`+r.map(x=>`<p style="font-size:19px;white-space:pre-line">${esc(x.msg)}</p><p class="muted">${fdata(x.data)}</p><button class="big sec" data-rclido="${x.id}">👍 Entendi</button>`).join("<hr>"):"";
- document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas()})}
-IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),msg:m,lido:null})});save();renderFalas()};
+ $("#i-recados").innerHTML=r.length?`<h2>💬 Resposta do sistema</h2>`+r.map(x=>`<p style="font-size:19px;white-space:pre-line">${esc(x.msg)}</p><p class="muted">${fdata(x.data)} ${x.hora||""}</p><button class="big sec" data-rclido="${x.id}">👍 Entendi (fica guardado na conversa)</button>`).join("")+`<button class="big sec" id="i-rc-conversa">💬 Ver a conversa toda</button>`:"";
+ const bc=$("#i-rc-conversa");if(bc)bc.onclick=()=>{focar("falar");setTimeout(()=>$("#fa-conversa").scrollIntoView({behavior:"smooth"}),50)};
+ document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas();toast("Guardado. Para ler de novo: 🎙️ Falar com o sistema → Nossa conversa.")})}
+$("#fa-mais").onclick=()=>{FA_N+=15;renderFalas()};
+IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
 renderSacola();renderFalas();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
