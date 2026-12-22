@@ -105,6 +105,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- VENDER -->
 <section id="inicio" class="on">
  <div class="card" id="i-recados" style="display:none;border:3px solid #4a148c"></div>
+ <div class="card" id="i-pdia" style="display:none;border:3px dashed #2e7d32"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
   <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
   <button class="acao" data-ia="falar" style="background:#4a148c"><span class="ic">🎙️</span><span>Falar com o sistema<small>grave um áudio ou escreva; as respostas ficam guardadas na conversa</small></span></button>
@@ -444,7 +445,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.19.1 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.20 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1456,7 +1457,23 @@ function renderFalas(){
  document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas();toast("Guardado. Para ler de novo: 🎙️ Falar com o sistema → Nossa conversa.")})}
 $("#fa-mais").onclick=()=>{FA_N+=15;renderFalas()};
 IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
-renderSacola();renderFalas();
+/* v1.20: PERGUNTA DO DIA (Alex, 22/12): uma lacuna por dia, com calma; nunca acumula */
+function lacunas(){const L=[],ok=p=>!(D.cfg.pdiaPula||{})[p.id]||((D.cfg.pdiaPula||{})[p.id]<hoje());
+ const ps=(D.prods||[]).filter(p=>ok(p)&&!p.retirado&&vencStatus(p)!=="vencido"),tat=p=>/tatua/i.test(p.frente||"")?0:1;
+ ps.filter(p=>!(Number(p.preco)>0)).sort((a,b)=>tat(a)-tat(b)||(Number(b.qt)||0)-(Number(a.qt)||0)).forEach(p=>L.push({pid:p.id,tipo:"preco"}));
+ ps.filter(p=>Number(p.preco)>0&&!(Number(p.custo)>0)).sort((a,b)=>tat(a)-tat(b)).forEach(p=>L.push({pid:p.id,tipo:"custo"}));return L}
+function renderPdia(){const c=$("#i-pdia");if(!c)return;let q=D.cfg.pdia;
+ if(!q||q.data!==hoje()){const l=lacunas()[0];q=D.cfg.pdia=l?{data:hoje(),pid:l.pid,tipo:l.tipo,ok:null}:{data:hoje(),pid:null}}
+ const p=q.pid&&D.prods.find(x=>x.id===q.pid);if(!p){c.style.display="none";return}c.style.display="";
+ if(q.ok){c.innerHTML=`<p style="font-size:18px;margin:0">💡 ${q.ok==="pulei"?"Tudo bem, fica para outro dia.":"Obrigado! Anotado no sistema."} Amanhã tem outra perguntinha.</p>`;return}
+ const per=q.tipo==="preco"?`Por quanto você vende <b>${esc(p.nome)}</b>?`:`Quanto você pagou (custo) em <b>${esc(p.nome)}</b>, a unidade?`;
+ c.innerHTML=`<h3 style="margin-top:0">💡 Uma perguntinha de hoje <small class="muted">(sem pressa)</small></h3><p style="font-size:19px">${per}</p>${p.espec?`<p class="muted">${esc(p.espec)}</p>`:""}
+ <div class="row"><div><label>Valor em R$</label><input id="pd-val" inputmode="decimal" placeholder="ex.: 45"></div></div>
+ <button class="big" id="pd-ok" style="background:#2e7d32">✅ Responder</button><button class="big sec" id="pd-nao" style="font-size:17px">Não sei agora</button>`;
+ $("#pd-ok").onclick=()=>{const v=numBR($("#pd-val").value);if(!(v>0))return toast("Escreva o valor, por exemplo 45");
+  if(q.tipo==="preco")p.preco=v;else p.custo=v;q.ok="sim";const dt=new Date();(D.falas=D.falas||[]).push({data:hoje(),hora:dt.toTimeString().slice(0,5),audio:false,txt:`Pergunta do dia: ${q.tipo==="preco"?"preço de venda":"custo"} de ${p.nome} = ${brl(v)}`});save();render();renderPdia();renderFalas()};
+ $("#pd-nao").onclick=()=>{D.cfg.pdiaPula=D.cfg.pdiaPula||{};const d=new Date();d.setDate(d.getDate()+7);D.cfg.pdiaPula[p.id]=d.toISOString().slice(0,10);q.ok="pulei";save();renderPdia()}}
+renderSacola();renderFalas();renderPdia();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
 function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);const t=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();if(!t)return;
