@@ -64,6 +64,9 @@ th{background:var(--mc)}
 body.simples #h-inicio{display:inline-block}body.simples nav{display:none}body.simples .avancado{display:none!important}
 body.simples .fora{display:none!important}body.focado #h-inicio{display:none}#foco-bar{display:none;position:sticky;top:0;z-index:15;background:#fff8e1;border-bottom:3px solid #8a6d00;padding:8px 10px;align-items:center;gap:10px}#foco-bar.on{display:flex}#foco-bar b{flex:1;font-size:19px}#foco-bar button{font-family:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:2px solid var(--m);background:var(--ma);color:var(--m);font-weight:bold}
 .acao.foto{grid-column:1/-1;background:#fff;color:#1a1a1a;border:4px solid #e0a800}.fotoprev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fotoprev img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #ccc}.fotoprev span{display:inline-block;padding:30px 8px;border:1px solid #ccc;border-radius:8px;width:96px;text-align:center;font-size:13px}
+.sc-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.sc-res button{font-family:inherit;font-size:17px;padding:12px 8px;border:2px solid var(--m);border-radius:12px;background:#fff;color:var(--m);text-align:left;cursor:pointer;line-height:1.2}.sc-res button small{display:block;font-size:15px;color:#555}.sc-res button.tem{background:#fff4c2}
+.sc-lin{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed #bbb;font-size:18px}.sc-qt{display:flex;align-items:center;gap:6px}.sc-qt button{width:46px;height:46px;font-size:26px;border-radius:10px;border:2px solid var(--m);background:#fff;color:var(--m);font-weight:bold;cursor:pointer}.sc-qt b{min-width:28px;text-align:center;font-size:22px}.sc-lin input{width:86px;font-size:17px;padding:6px}.sc-lin .sub{font-weight:bold;text-align:right;min-width:90px}
+.sc-total{font-size:26px;margin:14px 0 6px;padding:12px;background:#fff4c2;border-radius:12px;display:flex;justify-content:space-between}
 .acoes.outras{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.acoes.outras .acao{font-size:17px;min-height:72px;padding:12px;gap:8px}.acoes.outras .acao .ic{font-size:30px}
 .acoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .acao{font-family:inherit;border:0;border-radius:16px;padding:18px 16px;font-size:24px;font-weight:bold;color:#fff;background:var(--mv);cursor:pointer;text-align:left;min-height:96px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
@@ -140,8 +143,29 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 </section>
 
 <section id="vender">
+ <div class="card" id="sc-card">
+  <h2>🧺 Venda do cliente</h2>
+  <p class="muted" style="font-size:17px">Igual ao caderno: vá tocando nos produtos que o cliente leva. No fim, escolha como pagou.</p>
+  <input id="sc-busca" autocomplete="off" placeholder="🔎 Digite o código ou o nome (ex.: 03RL, 15RM, pomada)" style="font-size:20px">
+  <div class="opts" id="sc-frentes" style="margin-top:8px"></div>
+  <div class="sc-res" id="sc-res"></div>
+  <div id="sc-lista"></div>
+  <details id="sc-outro-box"><summary style="font-size:18px;cursor:pointer;padding:8px 0">➕ Item que não está no app</summary>
+   <div class="row"><div><label>O que é</label><input id="sc-on" autocomplete="off"></div><div><label>Qtde</label><input id="sc-oq" type="number" min="1" value="1" inputmode="numeric"></div><div><label>Preço de 1 (R$)</label><input id="sc-op" type="number" step="0.01" inputmode="decimal"></div></div>
+   <button class="big sec" id="sc-oadd">Pôr na venda</button></details>
+  <div id="sc-fim" style="display:none">
+   <div class="sc-total">Total <b id="sc-tot">R$ 0,00</b></div>
+   <label>Nome do cliente (se quiser)</label><input id="sc-cli" list="lista-cli" autocomplete="off">
+   <label>Como o cliente pagou?</label>
+   <div class="opts" id="sc-forma"><button data-v="dinheiro">💵 Dinheiro</button><button data-v="pix">💠 Pix</button><button data-v="debito">💳 Débito</button><button data-v="credito">💳 Crédito</button><button data-v="crediario">📒 Crediário</button></div>
+   <div id="sc-maq-box" style="display:none"><label>Qual maquininha?</label><div class="opts" id="sc-maq"><button data-v="InfinitePay">InfinitePay</button><button data-v="Stone">Stone</button></div></div>
+   <div id="sc-mei-box"><label>Esse dinheiro é de quem?</label><div class="opts" id="sc-mei"></div></div>
+   <div class="row"><button class="big" id="sc-ok" style="background:var(--r)">✔ Registrar a venda</button><button class="big sec" id="sc-limpa">Começar de novo</button></div>
+  </div>
+  <div id="sc-conf" class="confirm" style="display:none"></div>
+ </div>
  <div class="card">
-  <h2>Nova venda</h2>
+  <h2>Venda de um produto só</h2><p class="muted">Use esta para crediário ou código de barras.</p>
   <label>Mais fácil: escolha o balcão e toque no produto</label><div class="opts" id="v-balcoes"></div>
   <label>Ou escreva aqui:</label>
   <label>O que o cliente está levando? (comece a escrever o nome)</label>
@@ -405,7 +429,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.16 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.17 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1347,6 +1371,43 @@ $("#nv-agora").onclick=()=>{D.cfg.nuvemUrl=$("#nv-url").value.trim();D.cfg.nuvem
 $("#a-salvar").onclick=()=>{lerCredFr();D.cfg.credConv=$("#a-credconv").value==="1";D.cfg.credEnt=Math.max(0,Number($("#a-credent").value)||0);D.cfg.credMax=Math.max(1,Number($("#a-credmax").value)||1);D.cfg.credAcr=Math.max(0,Number($("#a-credacr").value)||0);D.cfg.credLimCli=Math.max(0,Number($("#a-credlimcli").value)||0);["loja","cidade","fone","cnpj1","ie1","cnpj2","ie2","alexzap","remoto","insta","tiktok","pix1","pix2"].forEach(k=>D.cfg[k]=$("#a-"+k).value.trim());D.cfg.endereco=$("#a-end").value.trim();D.cfg.mei1=$("#a-mei1").value.trim()||"MEI 1";D.cfg.mei2=$("#a-mei2").value.trim()||"MEI 2";D.cfg.multa=Math.min(2,Number($("#a-multa").value)||0);D.cfg.credLim=Math.max(0,Math.min(100,Number($("#a-credlim").value)||35));D.cfg.frentes=$("#a-frentes").value.split(",").map(x=>x.trim()).filter(Boolean);if(!D.cfg.frentes.length)D.cfg.frentes=["Loja geral"];save();$("#v-mei").innerHTML="";render();toast("Ajustes salvos")};
 /* v1.14.1: teto do MEI por ano (LC 238/2026: R$ 81 mil até 2026, R$ 110 mil em 2027, R$ 140 mil de 2028 em diante). Ajustes pode mudar. */
 function tetoMEI(a){a=Number(a)||new Date().getFullYear();const c=Number((D.cfg.teto||{})[a]);if(c>0)return c;return a<=2026?81000:a===2027?110000:140000}
+/* v1.17: VENDA DO CLIENTE (vários produtos numa venda só, como no caderno) */
+let SC=[],SCF="";
+function scBusca(){const q=semAc($("#sc-busca").value);let L=[];
+ if(q.length>=2)L=D.prods.filter(p=>semAc(p.nome).includes(q)||semAc(p.ean||"").includes(q));
+ else if(SCF)L=D.prods.filter(p=>(p.frente||"Loja geral")===SCF);
+ else{const lim=addMes(hoje(),-2),cont={};D.vendas.filter(v=>v.data>=lim&&!v.recebimento).forEach(v=>cont[v.prod]=(cont[v.prod]||0)+Number(v.qt||1));L=D.prods.filter(p=>cont[p.nome]).sort((a,b)=>cont[b.nome]-cont[a.nome]).slice(0,8)}
+ L=L.filter(p=>Number(p.preco)>0||q.length>=2).slice(0,q.length>=2?12:40);
+ $("#sc-res").innerHTML=(!q&&!SCF&&L.length?'<p class="muted" style="grid-column:1/-1;margin:0">Os que mais saem:</p>':'')+L.map(p=>{const n=SC.find(i=>i.pid===p.id);return `<button data-scp="${p.id}" class="${n?"tem":""}">${n?"<b>"+n.qt+" ×</b> ":""}${esc(p.nome)}<small>${Number(p.preco)>0?brl(p.preco):"sem preço"}${vencStatus(p)==="vencido"?" · ⛔ vencido":""}</small></button>`}).join("")+(q.length>=2&&!L.length?'<p class="muted" style="grid-column:1/-1">Não achei. Use "Item que não está no app".</p>':"");
+ document.querySelectorAll("[data-scp]").forEach(b=>b.onclick=()=>scAdd(D.prods.find(p=>p.id===b.dataset.scp)))}
+function scAdd(p){if(!p)return;if(vencStatus(p)==="vencido"&&!confirm("⛔ "+p.nome+" está VENCIDO. Produto vencido não deve ser vendido.\n\nPôr na venda mesmo assim?"))return;
+ const i=SC.find(x=>x.pid===p.id);if(i)i.qt++;else SC.push({pid:p.id,prod:p.nome,qt:1,preco:Number(p.preco)||0,mei:p.mei||""});scDesenha();scBusca()}
+function scDesenha(){$("#sc-lista").innerHTML=SC.map((i,k)=>`<div class="sc-lin"><div class="sc-qt"><button data-scm="${k}">−</button><b>${i.qt}</b><button data-scs="${k}">+</button></div><div>${esc(i.prod)}<br><span class="muted" style="font-size:15px">R$ </span><input data-scv="${k}" type="number" step="0.01" inputmode="decimal" value="${i.preco||""}" placeholder="preço"></div><div class="sub">${brl(i.qt*i.preco)}</div></div>`).join("");
+ document.querySelectorAll("[data-scm]").forEach(b=>b.onclick=()=>{const i=SC[b.dataset.scm];i.qt--;if(i.qt<=0)SC.splice(b.dataset.scm,1);scDesenha();scBusca()});
+ document.querySelectorAll("[data-scs]").forEach(b=>b.onclick=()=>{SC[b.dataset.scs].qt++;scDesenha();scBusca()});
+ document.querySelectorAll("[data-scv]").forEach(x=>x.onchange=()=>{SC[x.dataset.scv].preco=Number(x.value)||0;scDesenha()});
+ const t=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0));$("#sc-tot").textContent=brl(t);$("#sc-fim").style.display=SC.length?"":"none";
+ const meis=[...new Set(SC.map(i=>i.mei).filter(Boolean))];if(meis.length===1&&!optVal("#sc-mei")){const b=document.querySelector(`#sc-mei button[data-v="${meis[0]}"]`);if(b)b.click()}}
+function scLimpa(){SC=[];SCF="";$("#sc-busca").value="";$("#sc-cli").value="";document.querySelectorAll("#sc-forma button,#sc-maq button,#sc-mei button,#sc-frentes button").forEach(b=>b.classList.remove("on"));$("#sc-maq-box").style.display="none";$("#sc-conf").style.display="none";scDesenha();scBusca()}
+$("#sc-busca").addEventListener("input",()=>{SCF="";document.querySelectorAll("#sc-frentes button").forEach(b=>b.classList.remove("on"));scBusca()});
+opts("#sc-forma",v=>{$("#sc-maq-box").style.display=(v==="debito"||v==="credito")?"":"none";if(v==="crediario"){$("#sc-conf").innerHTML='<b>📒 Crediário</b><br>Para vender no crediário, use a tela de um produto só (ela confere as regras e o limite do cliente).<div class="row"><button class="big sec" id="sc-vai-cred">Ir para o crediário</button></div>';$("#sc-conf").style.display="block";$("#sc-vai-cred").onclick=()=>{document.querySelectorAll("#vender > .card.fora").forEach(x=>x.classList.remove("fora"));$("#v-prod").value=SC.length===1?SC[0].prod:"";$("#v-qt").value=SC.length===1?SC[0].qt:1;$("#v-val").value=SC.length===1?r2(SC[0].qt*SC[0].preco):"";const b=document.querySelector('#v-forma button[data-v="crediario"]');if(b)b.click();$("#v-prod").scrollIntoView({behavior:"smooth"})}}else $("#sc-conf").style.display="none"});
+opts("#sc-maq");
+$("#sc-oadd").onclick=()=>{const n=$("#sc-on").value.trim(),q=Math.max(1,Number($("#sc-oq").value)||1),pr=Number($("#sc-op").value)||0;if(!n)return toast("Escreva o que é");if(!(pr>0))return toast("Escreva o preço");SC.push({pid:"",prod:n,qt:q,preco:pr,mei:""});$("#sc-on").value="";$("#sc-op").value="";$("#sc-oq").value=1;$("#sc-outro-box").open=false;scDesenha()};
+$("#sc-limpa").onclick=()=>{if(!SC.length||confirm("Apagar esta venda e começar de novo?"))scLimpa()};
+$("#sc-ok").onclick=()=>{const forma=optVal("#sc-forma"),mei=optVal("#sc-mei"),maq=(forma==="debito"||forma==="credito")?optVal("#sc-maq"):null,tot=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0));
+ if(!SC.length)return toast("Toque nos produtos");if(SC.some(i=>!(i.preco>0)))return toast("Falta o preço de algum produto");if(!forma)return toast("Escolha como pagou");if(forma==="crediario")return toast("Crediário: use o botão Ir para o crediário");if((forma==="debito"||forma==="credito")&&!maq)return toast("Escolha a maquininha");if(!mei)return toast("Escolha de quem é o dinheiro");
+ $("#sc-conf").innerHTML=`<b>Confere?</b><br>${SC.map(i=>`${i.qt} × ${esc(i.prod)} — ${brl(i.qt*i.preco)}`).join("<br>")}<br><b style="font-size:22px">Total ${brl(tot)}</b> · ${esc(forma)}${maq?" ("+esc(maq)+")":""} · ${esc(meiNome(mei))}<div class="row"><button class="big" id="sc-sim">✔ Sim, registrar</button><button class="big sec" id="sc-nao">Corrigir</button></div>`;$("#sc-conf").style.display="block";$("#sc-conf").scrollIntoView({behavior:"smooth",block:"center"});
+ $("#sc-nao").onclick=()=>$("#sc-conf").style.display="none";
+ $("#sc-sim").onclick=()=>{D.seq=(Number(D.seq)||0)+1;const num="V-"+String(D.seq).padStart(4,"0");const cli=$("#sc-cli").value.trim();
+  const fr0=(D.prods.find(p=>p.id===SC[0].pid)||{}).frente||"Loja geral";SC.forEach(i=>{const p=D.prods.find(x=>x.id===i.pid);if(p&&!(Number(p.preco)>0))p.preco=i.preco});
+  const ids=fecharPedido({itens:SC.map(i=>({prod:i.prod,qt:i.qt,preco:i.preco})),total:tot,forma,maq,mei,frente:fr0,obs:"",pedido:num,cliNome:cli});
+  save();render();toast("Venda registrada ✔");SC=[];scDesenha();scBusca();$("#sc-cli").value="";document.querySelectorAll("#sc-forma button,#sc-maq button,#sc-mei button").forEach(b=>b.classList.remove("on"));$("#sc-maq-box").style.display="none";
+  $("#sc-conf").innerHTML=`<b>✔ Venda ${num} registrada: ${brl(tot)}.</b><div class="row"><button class="big" id="sc-rc">🧾 Recibo</button><button class="big sec" id="sc-nova">🧺 Próximo cliente</button></div>`;$("#sc-conf").style.display="block";
+  $("#sc-rc").onclick=()=>abrirRecibo(ids[0]);$("#sc-nova").onclick=()=>{$("#sc-conf").style.display="none";$("#sc-busca").focus()}}};
+function renderSacola(){$("#sc-frentes").innerHTML=D.cfg.frentes.map(n=>{const i=frInfo(n);return `<button data-v="${esc(n)}" style="border-color:${i.cor}" class="${SCF===n?"on":""}">${i.ic} ${esc(n)}</button>`}).join("");
+ document.querySelectorAll("#sc-frentes button").forEach(b=>b.onclick=()=>{SCF=SCF===b.dataset.v?"":b.dataset.v;$("#sc-busca").value="";document.querySelectorAll("#sc-frentes button").forEach(x=>x.classList.toggle("on",x.dataset.v===SCF));scBusca()});
+ $("#sc-mei").innerHTML=["mei1","mei2"].map(k=>`<button data-v="${k}">${esc(meiNome(k))}</button>`).join("");opts("#sc-mei");scBusca();scDesenha()}
+renderSacola();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
 function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);const t=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();if(!t)return;
