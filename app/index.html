@@ -452,7 +452,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.23 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.24 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -674,7 +674,7 @@ function mostraPrev(){$("#ft-prev").innerHTML=FT.arq.map((x,i)=>x.prev?`<img src
 $("#ft-cam").onchange=e=>escolheuFotos(e.target);$("#ft-gal").onchange=e=>escolheuFotos(e.target);
 $("#ft-enviar").onclick=async()=>{if(!FT.tipo)return toast("Toque antes em: Paguei, Recebi, Boleto ou Outro");
  const fila=filaFotos();const dt=new Date();FT.arq.forEach((x,i)=>fila.push({fid:D.cfg.aparelho+"-"+dt.getTime().toString(36)+"-"+i,data:hoje(),hora:dt.toTimeString().slice(0,5),tipo:FT.tipo,valor:$("#ft-valor").value.trim(),obs:$("#ft-obs").value.trim(),mime:x.mime,ext:x.ext,b64:x.b64}));
- if(!salvaFila(fila))return;FT={tipo:"",arq:[]};document.querySelectorAll("#ft-tipo button").forEach(b=>b.classList.remove("on"));$("#ft-valor").value="";$("#ft-obs").value="";mostraPrev();await enviarFotos(true);render()};
+ if(!salvaFila(fila))return;FT={tipo:"",arq:[]};document.querySelectorAll("#ft-tipo button").forEach(b=>b.classList.remove("on"));$("#ft-valor").value="";$("#ft-obs").value="";mostraPrev();await enviarFotos(true);render();renderFalas()};
 async function enviarFotos(manual){const url=(D.cfg.nuvemUrl||"").trim();let fila=filaFotos();if(!fila.length)return;
  if(!url){$("#ft-st").textContent="📦 "+fila.length+" foto(s) guardada(s) no aparelho. A planilha da loja ainda não está ligada: avise o Alex.";return}
  if(!navigator.onLine){$("#ft-st").textContent="📦 "+fila.length+" foto(s) guardada(s): vão sozinhas quando a internet voltar.";if(manual)toast("Sem internet: a foto fica guardada");return}
@@ -684,7 +684,7 @@ async function enviarFotos(manual){const url=(D.cfg.nuvemUrl||"").trim();let fil
    else{erro=r.ok?"script antigo":"recusado";break}}}
  catch(e){erro="sem conexão"}finally{enviarFotos.ocupado=false}
  if(env){D.fotosEnv=D.fotosEnv.slice(-200);localStorage.setItem(KEY,JSON.stringify(D))}
- const rest=filaFotos().length;$("#ft-st").textContent=(env?"✅ "+env+" foto(s) enviada(s) para a pasta da loja. ":"")+(rest?"📦 "+rest+" ainda guardada(s)"+(erro==="script antigo"?": o Alex precisa atualizar o script da planilha (v1.7.1).":" (tenta de novo sozinho)."):"");
+ const rest=filaFotos().length;$("#ft-st").textContent=(env?"✅ "+env+" foto(s) enviada(s). Quando o sistema ler, a resposta aparece no Início e fica em 🎙️ Falar com o sistema → Nossa conversa. ":"")+(rest?"📦 "+rest+" ainda guardada(s)"+(erro==="script antigo"?": o Alex precisa atualizar o script da planilha (v1.7.1).":" (tenta de novo sozinho)."):"");
  if(manual&&env)toast("Foto enviada ✔")}
 function renderFotos(){const h=hoje();const ls=(D.fotosEnv||[]).filter(x=>x.data===h),fila=filaFotos();const T={paguei:"💸 Paguei",recebi:"💰 Recebi",boleto:"🧾 Boleto",outro:"📄 Outro"};
  $("#ft-lista").innerHTML=(fila.length?`<p><b>📦 ${fila.length} guardada(s) esperando envio</b> <button class="sec" id="ft-tenta">Enviar agora</button></p>`:"")+(ls.length?ls.map(x=>`<div>${x.hora} · ${T[x.tipo]||x.tipo}${x.valor?" · R$ "+esc(x.valor):""}${x.obs?" · "+esc(x.obs):""} ✅</div>`).join(""):'<p class="muted">Nenhuma foto enviada hoje.</p>');
@@ -1458,11 +1458,12 @@ $("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.aud
  $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado. A resposta aparece no Início e fica guardada em Nossa conversa, aqui embaixo.";renderFalas()};
 let FA_N=15;const linkar=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${u}</a>`);
 function renderFalas(){
- const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
+ const TF={pago:"Paguei",recebi:"Recebi",boleto:"Boleto",outro:"Outro",mercadoria:"Mercadoria",vendi:"Vendi"};
+ const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.fotosEnv||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",foto:f,txt:"",k:"2"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
   .sort((a,b)=>(b.data+b.hora+b.k).localeCompare(a.data+a.hora+a.k));
  const ver=it.slice(0,FA_N);
  $("#fa-lista").innerHTML=ver.length?ver.map(x=>x.de==="voce"
-  ?`<div style="margin:10px 0 10px 12%;background:#E8F5E9;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">Você · ${fdata(x.data)} ${x.hora}</p>${x.audio?'<p style="margin:0;font-size:18px">🎙️ mandou um áudio</p>':""}${x.txt?`<p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p>`:""}</div>`
+  ?`<div style="margin:10px 0 10px 12%;background:#E8F5E9;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">Você · ${fdata(x.data)} ${x.hora}</p>${x.audio?'<p style="margin:0;font-size:18px">🎙️ mandou um áudio</p>':""}${x.foto?`<p style="margin:0;font-size:18px">📷 mandou uma foto (${esc(TF[x.foto.tipo]||x.foto.tipo||"")}${x.foto.valor?" · "+esc(x.foto.valor):""}${x.foto.obs?" · "+esc(x.foto.obs):""})</p><p style="margin:4px 0 0;font-weight:bold">${x.foto.lida==="ok"?"✅ O sistema leu e lançou":x.foto.lida==="nao"?"❓ O sistema não entendeu: veja a resposta":"⏳ Esperando o sistema ler"}</p>`:""}${x.txt?`<p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p>`:""}</div>`
   :`<div style="margin:10px 12% 10px 0;background:#F3E5F5;border:2px solid #4a148c;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">💬 Sistema · ${fdata(x.data)} ${x.hora}${x.lido?"":" · <b>novo</b>"}</p><p style="margin:0;font-size:18px;white-space:pre-line">${linkar(x.txt)}</p><button class="big sec" style="margin-top:8px;font-size:17px" data-rcresp="${x.id}">↩️ Responder ou pedir ajuste</button></div>`).join(""):'<p class="muted">Ainda não tem conversa. Grave um áudio ou escreva acima.</p>';
  $("#fa-mais").style.display=it.length>FA_N?"":"none";
  document.querySelectorAll("[data-rcresp]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rcresp);const t=$("#fa-txt");t.value="Sobre a resposta de "+fdata(x.data)+(x.hora?" "+x.hora:"")+": ";faPronto();t.scrollIntoView({behavior:"smooth",block:"center"});t.focus()});
@@ -1471,7 +1472,7 @@ function renderFalas(){
  const bc=$("#i-rc-conversa");if(bc)bc.onclick=()=>{focar("falar");setTimeout(()=>$("#fa-conversa").scrollIntoView({behavior:"smooth"}),50)};
  document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas();toast("Guardado. Para ler de novo: 🎙️ Falar com o sistema → Nossa conversa.")})}
 $("#fa-mais").onclick=()=>{FA_N+=15;renderFalas()};
-IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
+IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();const fo=String(r.foto||"").trim();if(fo)(D.fotosEnv||[]).forEach(f=>{if(f.arquivo===fo||(fo.startsWith(f.data)&&fo.includes(String(f.hora||"").replace(":","h"))))f.lida=/n[aã]o/i.test(r.situacao||"")?"nao":"ok"});if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
 /* v1.20: PERGUNTA DO DIA (Alex, 22/12): uma lacuna por dia, com calma; nunca acumula */
 function lacunas(){const L=[],ok=p=>!(D.cfg.pdiaPula||{})[p.id]||((D.cfg.pdiaPula||{})[p.id]<hoje());
  const ps=(D.prods||[]).filter(p=>ok(p)&&!p.retirado&&vencStatus(p)!=="vencido"),tat=p=>/tatua/i.test(p.frente||"")?0:1;
