@@ -162,6 +162,10 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
    <label>Como o cliente pagou?</label>
    <div class="opts" id="sc-forma"><button data-v="dinheiro">💵 Dinheiro</button><button data-v="pix">💠 Pix</button><button data-v="debito">💳 Débito</button><button data-v="credito">💳 Crédito</button><button data-v="crediario">📒 Crediário</button></div>
    <div id="sc-maq-box" style="display:none"><label>Qual maquininha?</label><div class="opts" id="sc-maq"><button data-v="InfinitePay">InfinitePay</button><button data-v="Stone">Stone</button></div></div>
+   <details id="sc-2f" style="margin:8px 0"><summary style="font-size:18px;cursor:pointer">➕ Pagou de duas formas? (ex.: parte no Pix, parte em dinheiro)</summary>
+    <label>Quanto foi na forma escolhida acima?</label><input id="sc-v1" type="number" step="0.01" inputmode="decimal" placeholder="ex.: 50">
+    <label>O resto foi em:</label><div class="opts" id="sc-forma2"><button data-v="dinheiro">💵 Dinheiro</button><button data-v="pix">💠 Pix</button><button data-v="debito">💳 Débito</button><button data-v="credito">💳 Crédito</button></div>
+    <p class="muted" id="sc-resto"></p></details>
    <div id="sc-mei-box"><label>Esse dinheiro é de quem?</label><div class="opts" id="sc-mei"></div></div>
    <div class="row"><button class="big" id="sc-ok" style="background:var(--r)">✔ Registrar a venda</button><button class="big sec" id="sc-limpa">Começar de novo</button></div>
   </div>
@@ -188,7 +192,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
    <p id="v-credhint" class="muted"></p><p id="v-regras" style="font-size:17px;margin:4px 0"></p>
    <label>Cliente do crediário</label><input id="v-cli" list="lista-cli" autocomplete="off"><datalist id="lista-cli"></datalist>
    <div class="row">
-    <div><label>Entrada R$</label><input id="v-ent" type="number" step="0.01" value="0" inputmode="decimal"></div>
+    <div><label>Entrada R$</label><input id="v-ent" type="number" step="0.01" value="0" inputmode="decimal"><select id="v-entf" style="margin-top:6px;font-size:17px"><option value="dinheiro">entrada em dinheiro</option><option value="pix">entrada no Pix</option><option value="cartao">entrada no cartão</option></select></div>
     <div><label>Nº de parcelas</label><input id="v-np" type="number" min="1" value="3" inputmode="numeric"></div>
     <div><label>Total a prazo R$ (vazio = mesmo valor)</label><input id="v-tp" type="number" step="0.01" inputmode="decimal"></div>
     <div><label>1º vencimento</label><input id="v-venc" type="date"></div>
@@ -445,7 +449,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.20 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.21 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -503,11 +507,11 @@ $("#v-rever").onclick=()=>{
   if(ent+0.005<val*RC.ent/100)return avisoCred(`A entrada mínima é ${RC.ent}%: ${brl(Math.ceil(val*RC.ent)/100)}.`);
   if(np>RC.max)return avisoCred(RC.tipo==="fiado"?`No ${RC.frente} o crediário é fiado do mês: 1 pagamento só.`:`O máximo é ${RC.max} parcelas.`);
   const lim=(c&&c.lim)||RC.limCli,deve=abc.reduce((a,p)=>a+p.valor-(p.valorPago||0),0);if(lim&&deve+(tp-ent)>lim+0.005)return avisoCred(`Passa do limite de ${cli}: ${brl(lim)}. Já deve ${brl(deve)}; nesta compra ficariam ${brl(tp-ent)}. Peça uma entrada maior ou fale com o Alex.`);
-  const vp=Math.round((tp-ent)/np*100)/100;cred={cli,ent,np,tp,venc,vp}}
+  const vp=Math.round((tp-ent)/np*100)/100;cred={cli,ent,np,tp,venc,vp,entF:$("#v-entf").value||"dinheiro"}}
  const pr0=D.prods.find(x=>x.nome.toLowerCase()===prod.toLowerCase());const frente=$("#v-frente").value.trim()||(pr0&&pr0.frente)||"Loja geral";
  pend={prod,qt,val,forma,maq,mei,cred,frente,obs:$("#v-obs").value.trim()};
  let t=`<b>Confere?</b><br>${qt} × ${esc(prod)} — <b>${brl(val)}</b><br>Pagamento: <b>${esc(forma)}</b>${maq?" ("+esc(maq)+")":""} · ${esc(meiNome(mei))} · frente: <b>${esc(frente)}</b>`;
- if(cred)t+=`<br>Crediário de <b>${esc(cred.cli)}</b> (à vista ${brl(val)}): entrada ${brl(cred.ent)} + ${cred.np} × ${brl(cred.vp)} (total a prazo ${brl(cred.tp)}), 1º vencimento ${fdata(cred.venc)}`;
+ if(cred)t+=`<br>Crediário de <b>${esc(cred.cli)}</b> (à vista ${brl(val)}): entrada ${brl(cred.ent)} (${cred.entF==='pix'?'Pix':cred.entF==='cartao'?'cartão':'dinheiro'}) + ${cred.np} × ${brl(cred.vp)} (total a prazo ${brl(cred.tp)}), 1º vencimento ${fdata(cred.venc)}`;
  t+=`<div class="row"><button class="big" id="v-ok">✔ Sim, registrar</button><button class="big sec" id="v-nao">Corrigir</button></div>`;
  $("#v-conf").innerHTML=t;$("#v-conf").style.display="block";
  $("#v-ok").onclick=confirmarVenda;$("#v-nao").onclick=()=>{$("#v-conf").style.display="none";pend=null};
@@ -517,7 +521,7 @@ function confirmarVenda(){
  const v={id:vid,data:hoje(),hora:agora.toTimeString().slice(0,5),prod:p.prod,qt:p.qt,valor:p.val,forma:p.forma,maq:p.maq,mei:p.mei,frente:p.frente,obs:p.obs};
  const prod=D.prods.find(x=>x.nome.toLowerCase()===p.prod.toLowerCase());if(prod){prod.qt=(Number(prod.qt)||0)-p.qt;v.custo=(Number(prod.custo)||0)*p.qt;if(eanPend&&!prod.ean&&!prodPorCodigo(eanPend))prod.ean=eanPend}eanPend="";
  if(p.cred){let c=D.clientes.find(c=>c.nome.toLowerCase()===p.cred.cli.toLowerCase());if(!c){c={id:id(),nome:p.cred.cli,zap:"",end:"",ref:"",lim:0};D.clientes.push(c)}
-  v.cli=c.id;v.entrada=p.cred.ent;v.totalPrazo=p.cred.tp;
+  v.cli=c.id;v.entrada=p.cred.ent;v.entForma=p.cred.entF||"dinheiro";v.totalPrazo=p.cred.tp;
   for(let i=0;i<p.cred.np;i++)D.parcelas.push({id:id(),venda:vid,cli:c.id,n:i+1,de:p.cred.np,venc:addMes(p.cred.venc,i),valor:p.cred.vp,pago:null,valorPago:0})}
  D.vendas.push(v);save();pend=null;
  ["#v-prod","#v-val","#v-obs","#v-cli","#v-tp","#v-frente"].forEach(s=>$(s).value="");$("#v-qt").value=1;$("#v-ent").value=0;$("#v-venc").value="";
@@ -555,7 +559,9 @@ function pagarParcela(pid){const p=D.parcelas.find(x=>x.id===pid);const c=D.clie
  D.vendas.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),prod:`Recebimento crediário ${c?c.nome:""} parc. ${p.n}/${p.de}`,qt:1,valor:n,forma:forma.toLowerCase(),maq:null,mei:(D.vendas.find(v=>v.id===p.venda)||{}).mei||"mei1",recebimento:true,parc:p.id,cli:p.cli,venda:p.venda,frente:(D.vendas.find(v=>v.id===p.venda)||{}).frente||""});
  save();render();toast("Pagamento registrado ✔");const rv=D.vendas[D.vendas.length-1];if(confirm("Pagamento registrado. Abrir o recibo para o cliente?"))abrirRecibo(rv.id)}
 function lembrete(pid){const p=D.parcelas.find(x=>x.id===pid),c=D.clientes.find(x=>x.id===p.cli);
- const txt=`Olá, ${c.nome}! Tudo bem? Aqui é da loja ${D.cfg.loja||"Ki-Barato"}. Passando para lembrar da parcela ${p.n}/${p.de} de ${brl(p.valor-(p.valorPago||0))}, com vencimento em ${fdata(p.venc)}. Se precisar combinar outra data, é só responder. Obrigada!`;
+ const vo=D.vendas.find(v=>v.id===p.venda),mei=(vo&&vo.mei)||"mei1",chave=D.cfg[mei==="mei2"?"pix2":"pix1"],resta=r2(p.valor-(p.valorPago||0));
+ let pixTxt="";if(chave&&resta>0){try{pixTxt="\n\nPara pagar no Pix, copie o código abaixo e use Pix copia e cola no app do banco:\n"+pixPayload({chave,nome:meiNome(mei),cidade:D.cfg.cidade,valor:resta,txid:("P"+p.n+"de"+p.de+(p.id||"")).replace(/[^A-Za-z0-9]/g,"").slice(0,25)})}catch(e){}}
+ const txt=`Olá, ${c.nome}! Tudo bem? Aqui é da loja ${D.cfg.loja||"Ki-Barato"}. Passando para lembrar da parcela ${p.n}/${p.de} de ${brl(resta)}, com vencimento em ${fdata(p.venc)}. Se precisar combinar outra data, é só responder. Obrigada!`+pixTxt;
  navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast("Lembrete copiado: cole no WhatsApp"),()=>prompt("Copie o lembrete:",txt))||prompt("Copie o lembrete:",txt);
  if(c.zap){const n=c.zap.replace(/\D/g,"");if(n&&confirm("Abrir o WhatsApp desta cliente? (precisa de internet)"))window.open("https://wa.me/55"+n.replace(/^55/,"")+"?text="+encodeURIComponent(txt),"_blank")}}
 $("#cl-add").onclick=()=>{const conv=$("#cl-conv").checked;const nome=$("#cl-nome").value.trim();if(!nome)return toast("Escreva o nome");if(D.clientes.some(c=>c.nome.toLowerCase()===nome.toLowerCase()))return toast("Já existe cliente com esse nome");
@@ -715,7 +721,10 @@ function extenso(v){v=Math.round((Number(v)||0)*100);const re=Math.floor(v/100),
  const out=[];if(re)out.push(parte(re)+(re===1?" real":(re%1e6===0?" de reais":" reais")));if(ce)out.push(parte(ce)+(ce===1?" centavo":" centavos"));return out.join(" e ")||"zero real"}
 const cnpjDe=k=>k==="mei2"?D.cfg.cnpj2:D.cfg.cnpj1, ieDe=k=>k==="mei2"?D.cfg.ie2:D.cfg.ie1;
 const cliDe=v=>{const c=v.cli?D.clientes.find(x=>x.id===v.cli):null;return {nome:v.cliNome||(c&&c.nome)||"",zap:v.zap||(c&&c.zap)||"",cpf:(c&&c.cpf)||""}};
-const FORMAS={dinheiro:"Dinheiro",pix:"Pix",debito:"Cartão de débito",credito:"Cartão de crédito",crediario:"Crediário da loja"};
+const FORMAS={dinheiro:"Dinheiro",pix:"Pix",debito:"Cartão de débito",credito:"Cartão de crédito",crediario:"Crediário da loja",misto:"Dividido"};
+const formaGrupo=g=>{if(!g.some(x=>x.partes))return FORMAS[g[0].forma]||g[0].forma;const m={};g.forEach(x=>(x.partes||[{forma:x.forma,valor:x.valor}]).forEach(p=>m[p.forma]=(m[p.forma]||0)+Number(p.valor||0)));return Object.entries(m).map(([k,v])=>(FORMAS[k]||k)+" "+brl(v)).join(" + ")};
+const formaTxt=v=>v.partes?v.partes.map(p=>(FORMAS[p.forma]||p.forma)+" "+brl(p.valor)).join(" + "):(FORMAS[v.forma]||v.forma);
+const valForma=(v,fs)=>v.partes?v.partes.filter(p=>fs.includes(p.forma)).reduce((a,p)=>a+Number(p.valor||0),0):(fs.includes(v.forma)?Number(v.valor||0)-Number(v.pagoAntes||0):0);
 const grupoDe=v=>v.pedido&&!v.recebimento?D.vendas.filter(x=>x.pedido===v.pedido&&!x.recebimento):[v];
 /* janela de documento (imprimir / WhatsApp) */
 let DOC={txt:"",zap:""};
@@ -728,7 +737,7 @@ $("#doc-zap").onclick=()=>{const t=DOC.txt;const cp=()=>navigator.clipboard?navi
 const cabDoc=(mei,titulo,num)=>`${D.cfg.logoRecibo?`<div style="text-align:center"><img src="${D.cfg.logoRecibo}" alt="${esc(D.cfg.loja||"")}" style="width:100%;max-width:300px;filter:grayscale(1)"></div>`:`<h3>${esc(D.cfg.loja||"Ki-Barato")}</h3>`}<div style="text-align:center">${esc(meiNome(mei))}${cnpjDe(mei)?" · CNPJ "+esc(cnpjDe(mei)):""}${D.cfg.fone?"<br>Tel./WhatsApp "+esc(D.cfg.fone):""}${D.cfg.endereco?"<br>"+esc(D.cfg.endereco):""}</div><hr><h3>${titulo}${num?" Nº "+esc(num):""}</h3>`;
 const tabItens=its=>`<table><tr><th>Qtde</th><th>Produto</th><th class="num">Valor</th></tr>${its.map(i=>`<tr><td>${i.qt}</td><td>${esc(i.prod)}</td><td class="num">${brl(i.valor)}</td></tr>`).join("")}</table>`;
 /* RECIBO */
-function abrirRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return toast("Registro não encontrado");const g=grupoDe(v);
+function abrirRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return toast("Registro não encontrado");const g=grupoDe(v);if(g.some(x=>!x.recibo)){g.forEach(x=>x.recibo=x.recibo||hoje());save()}
  if(!v.recibo){const n=D.seqRec=D.seqRec||1;D.seqRec++;g.forEach(x=>x.recibo=n);save()}
  const num=String(v.recibo).padStart(5,"0"),cl=cliDe(v),tot=g.reduce((a,x)=>a+Number(x.valor||0),0),antes=g.reduce((a,x)=>a+Number(x.pagoAntes||0),0),agora=r2(tot-antes);
  const quem=cl.nome?`<b>${esc(cl.nome)}</b>`:"______________________________";
@@ -740,9 +749,9 @@ function abrirRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return toas
   corpo=`<p>Recebemos de ${quem} a quantia de <b>${brl(v.valor)}</b> (${extenso(v.valor)}), em ${esc(FORMAS[v.forma]||v.forma)}, referente à <b>${(()=>{const pp=D.parcelas.find(x=>x.id===v.parc);return pp?"parcela "+pp.n+"/"+pp.de+" do crediário":esc(v.prod)})()}</b>${vo?" (compra de "+fdata(vo.data)+")":""}.</p><p>Ainda falta pagar: <b>${brl(resta)}</b>${ab.length?" em "+ab.length+" parcela(s); próxima em "+fdata(ab.sort((a,b)=>a.venc<b.venc?-1:1)[0].venc):" — compra quitada ✔"}</p>`;
   txt+=`Recebemos de ${cl.nome||"—"} ${brl(v.valor)} (${FORMAS[v.forma]||v.forma}), ref. ${v.prod}.\nAinda falta: ${brl(resta)}${ab.length?" ("+ab.length+" parcela(s))":" — quitado"}`}
  else{const its=g.map(x=>({qt:x.qt,prod:x.prod,valor:x.valor}));const ps=D.parcelas.filter(p=>g.some(x=>x.id===p.venda)).sort((a,b)=>a.n-b.n);const ent=g.reduce((a,x)=>a+Number(x.entrada||0),0);
-  corpo=`<p>Recebemos de ${quem} o valor abaixo, referente à compra de:</p>${tabItens(its)}<p>Total: <b>${brl(tot)}</b> (${extenso(tot)})<br>Pagamento: <b>${esc(FORMAS[v.forma]||v.forma)}</b>${v.maq?" ("+esc(v.maq)+")":""}${antes?`<br>Sinal já pago antes: ${brl(antes)} · pago agora: <b>${brl(agora)}</b>`:""}${v.pedido?"<br>Pedido "+esc(v.pedido):""}</p>`+
+  corpo=`<p>Recebemos de ${quem} o valor abaixo, referente à compra de:</p>${tabItens(its)}<p>Total: <b>${brl(tot)}</b> (${extenso(tot)})<br>Pagamento: <b>${esc(formaGrupo(g))}</b>${v.maq?" ("+esc(v.maq)+")":""}${antes?`<br>Sinal já pago antes: ${brl(antes)} · pago agora: <b>${brl(agora)}</b>`:""}${v.pedido?"<br>Pedido "+esc(v.pedido):""}</p>`+
    (ps.length?`<p>Crediário${ent?": entrada de "+brl(ent)+" e":":"} ${ps.length} parcela(s):</p><table><tr><th>Parc.</th><th>Vence</th><th class="num">Valor</th></tr>${ps.map(p=>`<tr><td>${p.n}/${p.de}</td><td>${fdata(p.venc)}</td><td class="num">${brl(p.valor)}</td></tr>`).join("")}</table>`:"");
-  txt+=its.map(i=>`• ${i.qt} × ${i.prod} — ${brl(i.valor)}`).join("\n")+`\nTotal: ${brl(tot)} · ${FORMAS[v.forma]||v.forma}${antes?"\nSinal já pago: "+brl(antes)+" · pago agora: "+brl(agora):""}`+(ps.length?"\nParcelas: "+ps.map(p=>`${p.n}/${p.de} ${fdata(p.venc)} ${brl(p.valor)}`).join("; "):"")}
+  txt+=its.map(i=>`• ${i.qt} × ${i.prod} — ${brl(i.valor)}`).join("\n")+`\nTotal: ${brl(tot)} · ${formaGrupo(g)}${antes?"\nSinal já pago: "+brl(antes)+" · pago agora: "+brl(agora):""}`+(ps.length?"\nParcelas: "+ps.map(p=>`${p.n}/${p.de} ${fdata(p.venc)} ${brl(p.valor)}`).join("; "):"")}
  const html=cabDoc(v.mei,"RECIBO",num)+corpo+`<p>${esc(D.cfg.cidade||"")}${D.cfg.cidade?", ":""}${fdata(v.data)}${v.hora?" às "+esc(v.hora):""}</p><div class="ass">${esc(meiNome(v.mei))}</div><p class="muted" style="text-align:center">Este recibo não substitui a nota fiscal.</p>`;
  mostrarDoc(html,txt+`\n${fdata(v.data)} · ${meiNome(v.mei)}`,cl.zap)}
 /* PRÉ-NOTA (para copiar no app Nota Fiscal Fácil) */
@@ -756,11 +765,11 @@ function abrirPreNota(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return;con
  <p><b>2. Emitente:</b> ${esc(meiNome(v.mei))} · CNPJ ${esc(cnpjDe(v.mei)||"(preencher em Ajustes)")} · IE ${esc(ieDe(v.mei)||"(preencher em Ajustes)")}</p>
  <p><b>3. Destinatário:</b> ${cl.nome?esc(cl.nome):"consumidor não identificado"}${doc?" · "+(pj?"CNPJ ":"CPF ")+esc(cl.cpf):" · CPF só se o cliente pedir"}</p>
  <p><b>4. Itens</b> (natureza: venda de mercadoria; CFOP 5102 dentro do Pará):</p><table><tr><th>Descrição</th><th>NCM</th><th>Un</th><th class="num">Qtde</th><th class="num">Unit.</th><th class="num">Total</th></tr>${linhas.map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(l.ncm)||"<b>?</b>"}</td><td>${esc(l.un)}</td><td class="num">${l.qt}</td><td class="num">${brl(l.vu)}</td><td class="num">${brl(l.vt)}</td></tr>`).join("")}</table>
- <p><b>Total da nota: ${brl(tot)}</b></p><p><b>5. Pagamento:</b> ${esc(FORMAS[v.forma]||v.forma)}${v.maq?" ("+esc(v.maq)+")":""}${g.some(x=>x.pagoAntes)?" · parte paga antes como sinal ("+brl(g.reduce((a,x)=>a+Number(x.pagoAntes||0),0))+")":""}</p>
+ <p><b>Total da nota: ${brl(tot)}</b></p><p><b>5. Pagamento:</b> ${esc(formaGrupo(g))}${v.maq?" ("+esc(v.maq)+")":""}${g.some(x=>x.pagoAntes)?" · parte paga antes como sinal ("+brl(g.reduce((a,x)=>a+Number(x.pagoAntes||0),0))+")":""}</p>
  <p><b>6. Informação complementar:</b> ${v.pedido?"Pedido "+esc(v.pedido)+". ":""}Venda de ${fdata(v.data)}.</p>
  ${semNcm?`<p class="muted">⚠ ${semNcm} item(ns) sem NCM. Cadastre o NCM na ficha do produto (tela da frente) para a próxima vez.</p>`:""}
  <p class="muted">Depois de emitir no app Nota Fiscal Fácil (SEFA-PA), volte aqui e use "Registrar nota emitida". CFOP e situação tributária: conferir com o contador.</p>`;
- const txt=`PRÉ-NOTA ${fdata(v.data)} · ${meiNome(v.mei)}\nDestinatário: ${cl.nome||"consumidor"}${doc?" "+cl.cpf:""}\n`+linhas.map(l=>`${l.d} | NCM ${l.ncm||"?"} | ${l.un} | ${l.qt} × ${brl(l.vu)} = ${brl(l.vt)}`).join("\n")+`\nTotal ${brl(tot)} · ${FORMAS[v.forma]||v.forma}`;
+ const txt=`PRÉ-NOTA ${fdata(v.data)} · ${meiNome(v.mei)}\nDestinatário: ${cl.nome||"consumidor"}${doc?" "+cl.cpf:""}\n`+linhas.map(l=>`${l.d} | NCM ${l.ncm||"?"} | ${l.un} | ${l.qt} × ${brl(l.vu)} = ${brl(l.vt)}`).join("\n")+`\nTotal ${brl(tot)} · ${formaGrupo(g)}`;
  mostrarDoc(html,txt,"")}
 function formNota(vid){const v=D.vendas.find(x=>x.id===vid);const g=grupoDe(v);
  acao(`<h3>Registrar nota emitida</h3><p>${esc(g.map(x=>x.qt+" × "+x.prod).join(", "))} · ${brl(g.reduce((a,x)=>a+x.valor,0))} · ${fdata(v.data)}</p><div class="row"><div><label>Número da nota</label><input id="nf-num" inputmode="numeric"></div><div><label>Chave de acesso (44 números, opcional)</label><input id="nf-chave" inputmode="numeric"></div></div><div class="row"><button class="big" id="nf-ok">Guardar número da nota</button><button class="big sec" id="nf-x">Cancelar</button></div>`);
@@ -780,6 +789,7 @@ function fecharPedido(o){const base=o.itens.reduce((a,i)=>a+i.qt*i.preco,0)||1;l
  o.itens.forEach((it,k)=>{const ult=k===o.itens.length-1;const val=ult?restoV:r2(it.qt*it.preco*o.total/base),pa=ult?restoA:r2(it.qt*it.preco*(o.pagoAntes||0)/base);restoV=r2(restoV-val);restoA=r2(restoA-pa);
   const prod=D.prods.find(x=>x.nome.toLowerCase()===it.prod.toLowerCase());
   const v={id:id(),data:hoje(),hora:agora.toTimeString().slice(0,5),prod:it.prod,qt:it.qt,valor:val,forma:o.forma,maq:o.maq,mei:o.mei,frente:(prod&&prod.frente)||o.frente||"Loja geral",obs:o.obs||"",pedido:o.pedido,cliNome:o.cliNome||"",zap:o.zap||""};
+  if(o.pagtos&&o.pagtos.length>1){v.forma="misto";v.maq=null;v.partes=o.pagtos.map(p=>({forma:p.forma,maq:p.maq||null,valor:r2(p.valor*val/(o.total||1))}))}
   if(pa)v.pagoAntes=pa;if(prod){prod.qt=(Number(prod.qt)||0)-it.qt;v.custo=(Number(prod.custo)||0)*it.qt;if(prod.extras&&prod.extras["Reservado para"]&&o.liberaReserva)prod.extras["Reservado para"]=""}
   D.vendas.push(v);ids.push(v.id)});
  if(o.cred){let c=D.clientes.find(c=>c.nome.toLowerCase()===(o.cliNome||"").toLowerCase());if(!c){c={id:id(),nome:o.cliNome||"Cliente sem nome",zap:o.zap||"",end:"",ref:"",lim:0};D.clientes.push(c)}
@@ -1100,14 +1110,14 @@ function render(){
  if(!$("#c-data").value)$("#c-data").value=h;const cd=$("#c-data").value;
  const vs=D.vendas.filter(v=>v.data===cd),ss=D.saidas.filter(s=>s.data===cd);
  const soma=(arr,f)=>arr.filter(f).reduce((a,b)=>a+Number(b.valor||0)-Number(b.pagoAntes||0),0);
- const din=soma(vs,v=>v.forma==="dinheiro")+0,pix=soma(vs,v=>v.forma==="pix"),car=soma(vs,v=>v.forma==="debito"||v.forma==="credito"),cre=vs.filter(v=>v.forma==="crediario").reduce((a,v)=>a+(Number(v.valor)||0),0);
- const entCred=vs.filter(v=>v.forma==="crediario").reduce((a,v)=>a+(Number(v.entrada)||0),0);
+ const sf=fs=>vs.reduce((a,v)=>a+valForma(v,fs),0),din=sf(["dinheiro"]),pix=sf(["pix"]),car=sf(["debito","credito"]),cre=vs.filter(v=>v.forma==="crediario").reduce((a,v)=>a+(Number(v.valor)||0),0);
+ const entOf=f=>vs.filter(v=>v.forma==="crediario"&&(v.entForma||"dinheiro")===f).reduce((a,v)=>a+(Number(v.entrada)||0),0),entCred=entOf("dinheiro");
  const sLoja=soma(ss,s=>(s.tipo==="loja"||s.tipo==="merc")&&s.origem!=="banco"),sCasa=soma(ss,s=>s.tipo==="casa"&&s.origem!=="banco");
- $("#c-kpis").innerHTML=`<div class="kpi"><b>${brl(soma(vs,()=>true))}</b><span>Total de vendas e recebimentos</span></div><div class="kpi"><b>${brl(din)}</b><span>Dinheiro</span></div><div class="kpi"><b>${brl(pix)}</b><span>Pix</span></div><div class="kpi"><b>${brl(car)}</b><span>Cartão</span></div><div class="kpi aviso"><b>${brl(cre)}</b><span>Vendido no crediário</span></div><div class="kpi alerta"><b>${brl(sLoja+sCasa)}</b><span>Saídas (casa ${brl(sCasa)})</span></div>`;
+ $("#c-kpis").innerHTML=`<div class="kpi"><b>${brl(soma(vs,()=>true))}</b><span>Total de vendas e recebimentos</span></div><div class="kpi"><b>${brl(din)}</b><span>Dinheiro</span></div><div class="kpi"><b>${brl(pix+entOf("pix"))}</b><span>Pix</span></div><div class="kpi"><b>${brl(car+entOf("cartao"))}</b><span>Cartão</span></div><div class="kpi aviso"><b>${brl(cre)}</b><span>Vendido no crediário</span></div><div class="kpi alerta"><b>${brl(sLoja+sCasa)}</b><span>Saídas (casa ${brl(sCasa)})</span></div>`;
  const cx=D.caixa[cd]||{abre:0,conta:null};$("#c-abre").value=cx.abre||"";$("#c-conta").value=cx.conta??"";
  const deveria=(cx.abre||0)+din+entCred-sLoja-sCasa;
  window.RESUMO={data:cd,tot:soma(vs,()=>true),din,pix,car,cre,saidas:sLoja+sCasa,casa:sCasa,deveria,conta:cx.conta,nv:vs.filter(v=>!v.recebimento).length};
- $("#c-fecha").innerHTML=`Dinheiro que deveria ter na gaveta: <b>${brl(deveria)}</b>`+(cx.conta!=null?`<br>Contado: <b>${brl(cx.conta)}</b> · Diferença: <b style="color:${Math.abs(cx.conta-deveria)<0.01?"var(--v)":"var(--r)"}">${brl(cx.conta-deveria)}</b>`:"<br><span class='muted'>Escreva o dinheiro contado para ver a diferença.</span>")+`<br><span class="muted">Considera: abertura + vendas em dinheiro + entradas de crediário − saídas. Se a entrada do crediário foi em Pix, ajuste.</span>`;
+ $("#c-fecha").innerHTML=`Dinheiro que deveria ter na gaveta: <b>${brl(deveria)}</b>`+(cx.conta!=null?`<br>Contado: <b>${brl(cx.conta)}</b> · Diferença: <b style="color:${Math.abs(cx.conta-deveria)<0.01?"var(--v)":"var(--r)"}">${brl(cx.conta-deveria)}</b>`:"<br><span class='muted'>Escreva o dinheiro contado para ver a diferença.</span>")+`<br><span class="muted">Considera: abertura + vendas em dinheiro (inclusive a parte em dinheiro de venda dividida) + entradas de crediário em dinheiro − saídas.</span>`;
  $("#c-lista").innerHTML=tabelaVendas(vs.slice().reverse())+(ss.length?`<h3>Saídas</h3><table><tr><th>Hora</th><th>Tipo</th><th>Para quê</th><th class="num">Valor</th></tr>${ss.map(s=>`<tr><td>${esc(s.hora)}</td><td>${s.tipo==="casa"?"🏠 casa":s.tipo==="merc"?"📦 mercadoria":"loja"} · ${esc(meiNome(s.mei))}${s.frente?" · "+esc(s.frente):""}${s.origem==="banco"?" · 📲":""}</td><td>${esc(s.desc)}</td><td class="num">${brl(s.valor)} <button style="padding:2px 8px;font-size:13px;min-height:0;background:#eee;color:#333" data-dels="${s.id}" title="apagar">✕</button></td></tr>`).join("")}</table>`:"");bindDel($("#c-lista"));$("#c-lista").querySelectorAll("[data-dels]").forEach(b=>b.onclick=()=>apagarSaida(b.dataset.dels));
  /* crediario */
  const abertas=D.parcelas.filter(p=>!p.pago),lim7=addMes(h,0);const em7=new Date();em7.setDate(em7.getDate()+7);const d7=em7.toISOString().slice(0,10);
@@ -1412,11 +1422,13 @@ $("#sc-oadd").onclick=()=>{const n=$("#sc-on").value.trim(),q=Math.max(1,Number(
 $("#sc-limpa").onclick=()=>{if(!SC.length||confirm("Apagar esta venda e começar de novo?"))scLimpa()};
 $("#sc-ok").onclick=()=>{const forma=optVal("#sc-forma"),mei=optVal("#sc-mei"),maq=(forma==="debito"||forma==="credito")?optVal("#sc-maq"):null,tot=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0));
  if(!SC.length)return toast("Toque nos produtos");if(SC.some(i=>!(i.preco>0)))return toast("Falta o preço de algum produto");if(!forma)return toast("Escolha como pagou");if(forma==="crediario")return toast("Crediário: use o botão Ir para o crediário");if((forma==="debito"||forma==="credito")&&!maq)return toast("Escolha a maquininha");if(!mei)return toast("Escolha de quem é o dinheiro");
- $("#sc-conf").innerHTML=`<b>Confere?</b><br>${SC.map(i=>`${i.qt} × ${esc(i.prod)} — ${brl(i.qt*i.preco)}`).join("<br>")}<br><b style="font-size:22px">Total ${brl(tot)}</b> · ${esc(forma)}${maq?" ("+esc(maq)+")":""} · ${esc(meiNome(mei))}<div class="row"><button class="big" id="sc-sim">✔ Sim, registrar</button><button class="big sec" id="sc-nao">Corrigir</button></div>`;$("#sc-conf").style.display="block";$("#sc-conf").scrollIntoView({behavior:"smooth",block:"center"});
+ let pagtos=null;if($("#sc-2f").open&&$("#sc-v1").value){const v1=r2(numBR($("#sc-v1").value)||0),f2=optVal("#sc-forma2");if(!(v1>0&&v1<tot))return toast("O valor da primeira forma tem de ser menor que o total");if(!f2)return toast("Escolha como foi pago o resto");if(f2===forma)return toast("As duas formas são iguais: desmarque a divisão");pagtos=[{forma,maq,valor:v1},{forma:f2,maq:(f2==="debito"||f2==="credito")?(maq||"maquininha"):null,valor:r2(tot-v1)}]}
+ const fTxt=pagtos?pagtos.map(p=>`${FORMAS[p.forma]} ${brl(p.valor)}`).join(" + "):esc(FORMAS[forma]||forma)+(maq?" ("+esc(maq)+")":"");
+ $("#sc-conf").innerHTML=`<b>Confere?</b><br>${SC.map(i=>`${i.qt} × ${esc(i.prod)} — ${brl(i.qt*i.preco)}`).join("<br>")}<br><b style="font-size:22px">Total ${brl(tot)}</b> · ${fTxt} · ${esc(meiNome(mei))}<div class="row"><button class="big" id="sc-sim">✔ Sim, registrar</button><button class="big sec" id="sc-nao">Corrigir</button></div>`;$("#sc-conf").style.display="block";$("#sc-conf").scrollIntoView({behavior:"smooth",block:"center"});
  $("#sc-nao").onclick=()=>$("#sc-conf").style.display="none";
  $("#sc-sim").onclick=()=>{D.seq=(Number(D.seq)||0)+1;const num="V-"+String(D.seq).padStart(4,"0");const cli=$("#sc-cli").value.trim();
   const fr0=(D.prods.find(p=>p.id===SC[0].pid)||{}).frente||"Loja geral";SC.forEach(i=>{const p=D.prods.find(x=>x.id===i.pid);if(p&&!(Number(p.preco)>0))p.preco=i.preco});
-  const ids=fecharPedido({itens:SC.map(i=>({prod:i.prod,qt:i.qt,preco:i.preco})),total:tot,forma,maq,mei,frente:fr0,obs:"",pedido:num,cliNome:cli});
+  const ids=fecharPedido({itens:SC.map(i=>({prod:i.prod,qt:i.qt,preco:i.preco})),total:tot,forma,maq,mei,frente:fr0,obs:"",pedido:num,cliNome:cli,pagtos});$("#sc-2f").open=false;$("#sc-v1").value="";document.querySelectorAll("#sc-forma2 button").forEach(b=>b.classList.remove("on"));
   save();render();toast("Venda registrada ✔");SC=[];scDesenha();scBusca();$("#sc-cli").value="";document.querySelectorAll("#sc-forma button,#sc-maq button,#sc-mei button").forEach(b=>b.classList.remove("on"));$("#sc-maq-box").style.display="none";
   $("#sc-conf").innerHTML=`<b>✔ Venda ${num} registrada: ${brl(tot)}.</b><div class="row"><button class="big" id="sc-rc">🧾 Recibo</button><button class="big sec" id="sc-nova">🧺 Próximo cliente</button></div>`;$("#sc-conf").style.display="block";
   $("#sc-rc").onclick=()=>abrirRecibo(ids[0]);$("#sc-nova").onclick=()=>{$("#sc-conf").style.display="none";$("#sc-busca").focus()}}};
@@ -1462,8 +1474,17 @@ function lacunas(){const L=[],ok=p=>!(D.cfg.pdiaPula||{})[p.id]||((D.cfg.pdiaPul
  const ps=(D.prods||[]).filter(p=>ok(p)&&!p.retirado&&vencStatus(p)!=="vencido"),tat=p=>/tatua/i.test(p.frente||"")?0:1;
  ps.filter(p=>!(Number(p.preco)>0)).sort((a,b)=>tat(a)-tat(b)||(Number(b.qt)||0)-(Number(a.qt)||0)).forEach(p=>L.push({pid:p.id,tipo:"preco"}));
  ps.filter(p=>Number(p.preco)>0&&!(Number(p.custo)>0)).sort((a,b)=>tat(a)-tat(b)).forEach(p=>L.push({pid:p.id,tipo:"custo"}));return L}
+function reciboPendente(){const lim=addDias(hoje(),-7),grandes=["Canoas","Eletro","Náutica"];const vis={};
+ return D.vendas.filter(v=>!v.recebimento&&v.data>="2026-12-22"&&v.data<hoje()&&v.data>=lim&&!v.recibo).find(v=>{const g=grupoDe(v),k=g[0].id;if(vis[k])return false;vis[k]=1;const t=g.reduce((a,x)=>a+Number(x.valor||0),0);return t>=300||g.some(x=>x.forma==="crediario"||grandes.includes(x.frente))})}
 function renderPdia(){const c=$("#i-pdia");if(!c)return;let q=D.cfg.pdia;
- if(!q||q.data!==hoje()){const l=lacunas()[0];q=D.cfg.pdia=l?{data:hoje(),pid:l.pid,tipo:l.tipo,ok:null}:{data:hoje(),pid:null}}
+ if(!q||q.data!==hoje()){const rv=reciboPendente();if(rv){q=D.cfg.pdia={data:hoje(),vid:rv.id,tipo:"recibo",ok:null}}else{const l=lacunas()[0];q=D.cfg.pdia=l?{data:hoje(),pid:l.pid,tipo:l.tipo,ok:null}:{data:hoje(),pid:null}}}
+ if(q.tipo==="recibo"){const v=D.vendas.find(x=>x.id===q.vid);if(!v){c.style.display="none";return}c.style.display="";
+  if(q.ok){c.innerHTML=`<p style="font-size:18px;margin:0">💡 Obrigado! Amanhã tem outra perguntinha.</p>`;return}
+  const g=grupoDe(v),t=g.reduce((a,x)=>a+Number(x.valor||0),0),nome=g.length>1?g.length+" itens":g[0].prod;
+  c.innerHTML=`<h3 style="margin-top:0">💡 Uma perguntinha de hoje <small class="muted">(sem pressa)</small></h3><p style="font-size:19px">A venda de <b>${esc(nome)}</b> (${brl(t)}) do dia ${fdata(v.data)}${v.cliNome?" para "+esc(v.cliNome):""} já teve recibo?</p>
+  <button class="big" id="pd-rc" style="background:#2e7d32">🧾 Fazer o recibo agora</button><button class="big sec" id="pd-papel" style="font-size:17px">Já fiz no papel</button><button class="big sec" id="pd-npr" style="font-size:17px">Não precisa</button>`;
+  const fim=m=>{g.forEach(x=>x.recibo=x.recibo||m);q.ok="sim";save();renderPdia()};
+  $("#pd-rc").onclick=()=>{q.ok="sim";save();abrirRecibo(v.id);renderPdia()};$("#pd-papel").onclick=()=>fim("papel");$("#pd-npr").onclick=()=>fim("nao-precisa");return}
  const p=q.pid&&D.prods.find(x=>x.id===q.pid);if(!p){c.style.display="none";return}c.style.display="";
  if(q.ok){c.innerHTML=`<p style="font-size:18px;margin:0">💡 ${q.ok==="pulei"?"Tudo bem, fica para outro dia.":"Obrigado! Anotado no sistema."} Amanhã tem outra perguntinha.</p>`;return}
  const per=q.tipo==="preco"?`Por quanto você vende <b>${esc(p.nome)}</b>?`:`Quanto você pagou (custo) em <b>${esc(p.nome)}</b>, a unidade?`;
@@ -1473,6 +1494,7 @@ function renderPdia(){const c=$("#i-pdia");if(!c)return;let q=D.cfg.pdia;
  $("#pd-ok").onclick=()=>{const v=numBR($("#pd-val").value);if(!(v>0))return toast("Escreva o valor, por exemplo 45");
   if(q.tipo==="preco")p.preco=v;else p.custo=v;q.ok="sim";const dt=new Date();(D.falas=D.falas||[]).push({data:hoje(),hora:dt.toTimeString().slice(0,5),audio:false,txt:`Pergunta do dia: ${q.tipo==="preco"?"preço de venda":"custo"} de ${p.nome} = ${brl(v)}`});save();render();renderPdia();renderFalas()};
  $("#pd-nao").onclick=()=>{D.cfg.pdiaPula=D.cfg.pdiaPula||{};const d=new Date();d.setDate(d.getDate()+7);D.cfg.pdiaPula[p.id]=d.toISOString().slice(0,10);q.ok="pulei";save();renderPdia()}}
+opts("#sc-forma2",()=>{});$("#sc-v1").addEventListener("input",()=>{const tot=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0)),v1=numBR($("#sc-v1").value)||0;$("#sc-resto").textContent=v1>0&&v1<tot?"O resto: "+brl(tot-v1):""});
 renderSacola();renderFalas();renderPdia();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
