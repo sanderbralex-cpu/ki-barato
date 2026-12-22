@@ -64,6 +64,7 @@ th{background:var(--mc)}
 body.simples #h-inicio{display:inline-block}body.simples nav{display:none}body.simples .avancado{display:none!important}
 body.simples .fora{display:none!important}body.focado #h-inicio{display:none}#foco-bar{display:none;position:sticky;top:0;z-index:15;background:#fff8e1;border-bottom:3px solid #8a6d00;padding:8px 10px;align-items:center;gap:10px}#foco-bar.on{display:flex}#foco-bar b{flex:1;font-size:19px}#foco-bar button{font-family:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:2px solid var(--m);background:var(--ma);color:var(--m);font-weight:bold}
 .acao.foto{grid-column:1/-1;background:#fff;color:#1a1a1a;border:4px solid #e0a800}.fotoprev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fotoprev img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #ccc}.fotoprev span{display:inline-block;padding:30px 8px;border:1px solid #ccc;border-radius:8px;width:96px;text-align:center;font-size:13px}
+.acoes.outras{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.acoes.outras .acao{font-size:17px;min-height:72px;padding:12px;gap:8px}.acoes.outras .acao .ic{font-size:30px}
 .acoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .acao{font-family:inherit;border:0;border-radius:16px;padding:18px 16px;font-size:24px;font-weight:bold;color:#fff;background:var(--mv);cursor:pointer;text-align:left;min-height:96px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .acao .ic{font-size:40px}.acao small{display:block;font-size:15px;font-weight:normal;opacity:.95}
@@ -101,7 +102,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- VENDER -->
 <section id="inicio" class="on">
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
-  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de boleto ou comprovante<small>pagou, recebeu, chegou boleto ou mercadoria? tire a foto: ela vai direto para a pasta do Alex</small></span></button>
+  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
   <button class="acao" data-ia="vender"><span class="ic">🛒</span><span>Vender<small>dinheiro, Pix, cartão ou crediário</small></span></button>
   <button class="acao" data-ia="crediario" style="background:#8a6d00"><span class="ic">📒</span><span>Recebi uma parcela<small>cliente veio pagar o crediário</small></span></button>
   <button class="acao" data-ia="recepcao" style="background:#1f5fbf"><span class="ic">📦</span><span>Chegou mercadoria<small>com a nota do fornecedor na mão</small></span></button>
@@ -112,7 +113,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <button class="acao" id="ia-copia" data-ia="config" style="background:#2e7d32"><span class="ic">💾</span><span>Guardar cópia<small>todo sábado</small></span></button>
   <button class="acao" data-ia="vitrine" style="background:#ad1457"><span class="ic">📸</span><span>Mostrar nas redes<small>texto pronto para Instagram e TikTok</small></span></button>
   <button class="acao" data-ia="ajuda" style="background:#37474f"><span class="ic">🆘</span><span>Pedir ajuda ao Alex<small>e mandar o resumo do dia</small></span></button>
- </div></div>
+ </div><h3 style="margin-top:18px">Outras telas</h3><div class="acoes outras"><button class="acao" data-ia="estoque" style="background:#5d4037"><span class="ic">📦</span><span>Estoque<small>o que tem na prateleira</small></span></button><button class="acao" data-ia="mes" style="background:#1565c0"><span class="ic">📊</span><span>Resumo do mês<small>vendas, gastos e limite do MEI</small></span></button><button class="acao" data-ia="graficos" style="background:#00695c"><span class="ic">📈</span><span>Gráficos<small>vendas e margem</small></span></button><button class="acao" data-ia="fornecedores" style="background:#455a64"><span class="ic">🚚</span><span>Fornecedores<small>de quem a loja compra</small></span></button></div></div>
  <div class="card"><h2>Avisos de hoje</h2><div id="i-avisos"></div></div>
  <div class="card"><h2>Os balcões da loja</h2><p class="muted">Toque num balcão para ver o que ele vendeu, o que tem na prateleira e os papéis dele. O dinheiro da gaveta é um só, da loja inteira.</p><div class="tiles" id="i-balcoes"></div></div>
  <div class="card"><h3>Loja inteira hoje</h3><div class="kpis" id="i-total"></div></div>
@@ -230,8 +231,8 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 </section>
 <!-- v1.0: AJUDA REMOTA -->
 <section id="fotos">
- <div class="card"><h2>📷 Foto de papel ou mercadoria</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
-  <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="mercadoria">📦 Chegou mercadoria</button><button data-v="outro">📄 Outro papel</button></div>
+ <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
+  <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="vendi">🛒 Vendi (anotei no papel)</button><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="mercadoria">📦 Chegou mercadoria</button><button data-v="outro">📄 Outro papel</button></div>
   <div class="row"><div><label>Valor R$ (se souber)</label><input id="ft-valor" inputmode="decimal"></div><div><label>Do que é (se quiser)</label><input id="ft-obs" placeholder="ex.: luz, fornecedor, cliente"></div></div>
   <div class="row"><label class="big" style="text-align:center;cursor:pointer;background:#0b6e4f;color:#fff;border-radius:12px">📷 Tirar foto<input id="ft-cam" type="file" accept="image/*" capture="environment" style="display:none"></label><label class="big sec" style="text-align:center;cursor:pointer;border-radius:12px">🖼️ Galeria ou PDF<input id="ft-gal" type="file" accept="image/*,application/pdf" multiple style="display:none"></label></div>
   <div class="fotoprev" id="ft-prev"></div>
@@ -404,7 +405,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.15 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.16 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -604,9 +605,9 @@ let MODO="simples";delete D.cfg.modo; /* v1.15: modo completo vale só até fech
 const modoSimples=()=>MODO!=="completo";
 $("#h-inicio").onclick=()=>irPara("inicio");
 $("#modo-btn").onclick=()=>{MODO=modoSimples()?"completo":"simples";render();window.scrollTo(0,0);toast(modoSimples()?"Modo balcão: só o essencial":"Todas as abas abertas")};
-const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de papel ou mercadoria"]};
+const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de um papel"],estoque:["estoque",null,"📦 Estoque"],mes:["mes",null,"📊 Resumo do mês"],graficos:["graficos",null,"📈 Gráficos"],fornecedores:["fornecedores",null,"🚚 Fornecedores"]};
 function tirarFoco(){document.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));$("#foco-bar").classList.remove("on");document.body.classList.remove("focado");document.querySelectorAll(".foco-mais").forEach(x=>x.remove())}
-function focar(a){const f=FOCO[a]||[a,null,""];irPara(f[0]);if(!modoSimples())return;const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
+function focar(a){const f=FOCO[a]||[a,null,""];irPara(f[0]);const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
  if(f[1]){cards.forEach((c,i)=>c.classList.toggle("fora",!f[1].includes(i)));const m=document.createElement("div");m.className="card foco-mais";m.innerHTML='<button class="big sec">🏠 Voltar ao início</button><button class="big sec" style="font-size:16px;margin-top:8px">Mostrar o resto desta tela</button>';sec.appendChild(m);const bs=m.querySelectorAll("button");bs[0].onclick=()=>irPara("inicio");bs[1].onclick=()=>{sec.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));m.remove()}}
  $("#foco-tit").textContent=f[2];$("#foco-bar").classList.add("on");document.body.classList.add("focado")}
 $("#foco-volta").onclick=()=>irPara("inicio");
@@ -1174,13 +1175,13 @@ lerArquivo($("#fo-csv"),IMP.fornecedores=(rows,nome)=>{const ok=rows.filter(r=>r
 /* v1.5: vendas e compras lidas das fotos (pasta FOTOS DO DIA) */
 lerArquivo($("#b-fotos"),IMP.fotos=(rows,nome)=>{const ok=rows.filter(r=>/^(venda|compra)/i.test(r.tipo||"")&&numBR(r.valor)>0&&toISO(r.data));if(!ok.length)return toast("A planilha não tem linhas de venda ou compra com data e valor");
  if(!confirm(`Conferir ${ok.length} lançamentos de "${nome}"? O que já estiver no app fica de fora.`))return;
- const rel={venda:0,compra:0,ja:[],fora:[]};const igual=(a,b)=>Math.abs(Number(a)-Number(b))<0.01;
+ const rel={venda:0,compra:0,ja:[],fora:[]};const antes=D.vendas.slice();const igual=(a,b)=>Math.abs(Number(a)-Number(b))<0.01;
  const fmap=x=>{x=semAc(x);return x.startsWith("din")?"dinheiro":x.startsWith("pix")?"pix":x.startsWith("deb")?"debito":x.startsWith("cred")&&!x.startsWith("credia")?"credito":x.startsWith("credia")?"crediario":""};
  const mmap=x=>{x=semAc(x);return x==="2"||x==="mei2"||x===semAc(D.cfg.mei2)?"mei2":"mei1"};
  ok.forEach(r=>{const tipo=semAc(r.tipo).startsWith("venda")?"venda":"compra",d=toISO(r.data),val=numBR(r.valor),desc=r.descricao||r.produto||"(sem descrição)",fonte="foto: "+(r.foto||nome);
   if(tipo==="venda"){const forma=fmap(r.forma);
    if(!forma||forma==="crediario"){rel.fora.push(`${fdata(d)} ${desc} ${brl(val)}: ${forma==="crediario"?"crediário, lance à mão em Vender":"sem forma de pagamento"}`);return}
-   if(D.vendas.some(v=>!v.recebimento&&v.data===d&&v.forma===forma&&igual(v.valor,val))){rel.ja.push(`${fdata(d)} venda ${brl(val)} (${forma})`);return}
+   const pn=(D.prods.find(x=>semAc(x.nome)===semAc(desc))||{}).nome||desc;if(antes.some(v=>!v.recebimento&&v.data===d&&v.forma===forma&&igual(v.valor,val)&&(v.fonte!=="foto"||v.prod===pn))){rel.ja.push(`${fdata(d)} venda ${brl(val)} (${forma})`);return}
    const qt=numBR(r.qtde)||1,p=D.prods.find(x=>semAc(x.nome)===semAc(desc));const v={id:id(),data:d,hora:r.hora||"",prod:p?p.nome:desc,qt,valor:val,forma,maq:null,mei:r.mei?mmap(r.mei):(p&&p.mei)||"mei1",frente:r.frente||(p&&p.frente)||"",obs:fonte,fonte:"foto"};
    if(p){p.qt=(Number(p.qt)||0)-qt;v.custo=(Number(p.custo)||0)*qt}D.vendas.push(v);rel.venda++}
   else{if((D.compras||[]).some(c=>c.data===d&&igual(c.valor,val))){rel.ja.push(`${fdata(d)} compra ${brl(val)}`);return}
