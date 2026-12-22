@@ -60,6 +60,7 @@ th{background:var(--mc)}
 .aviso.al{background:var(--rc);color:var(--r)}.aviso.ok{background:var(--vc);color:var(--v)}
 @media(max-width:600px){td .small{display:block;width:100%;margin:2px 0;padding:8px 4px}th,td{padding:6px 3px}table{font-size:14px;word-break:break-word}}
 #h-inicio{display:none;margin-left:8px;font-size:20px;padding:10px 16px;border:0;border-radius:10px;background:var(--ma);color:var(--m);font-family:inherit;font-weight:bold;cursor:pointer}
+@media (max-width:760px){nav{flex-wrap:nowrap;overflow-x:auto;position:static;gap:4px;padding:6px;-webkit-overflow-scrolling:touch}nav button{flex:0 0 auto;font-size:15px;padding:8px 10px;white-space:nowrap}}
 body.simples #h-inicio{display:inline-block}body.simples nav{display:none}body.simples .avancado{display:none!important}
 body.simples .fora{display:none!important}body.focado #h-inicio{display:none}#foco-bar{display:none;position:sticky;top:0;z-index:15;background:#fff8e1;border-bottom:3px solid #8a6d00;padding:8px 10px;align-items:center;gap:10px}#foco-bar.on{display:flex}#foco-bar b{flex:1;font-size:19px}#foco-bar button{font-family:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:2px solid var(--m);background:var(--ma);color:var(--m);font-weight:bold}
 .acao.foto{grid-column:1/-1;background:#fff;color:#1a1a1a;border:4px solid #e0a800}.fotoprev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fotoprev img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #ccc}.fotoprev span{display:inline-block;padding:30px 8px;border:1px solid #ccc;border-radius:8px;width:96px;text-align:center;font-size:13px}
@@ -100,7 +101,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- VENDER -->
 <section id="inicio" class="on">
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
-  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de boleto ou comprovante<small>pagou, recebeu ou chegou um boleto? tire a foto: ela vai direto para a pasta do Alex</small></span></button>
+  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de boleto ou comprovante<small>pagou, recebeu, chegou boleto ou mercadoria? tire a foto: ela vai direto para a pasta do Alex</small></span></button>
   <button class="acao" data-ia="vender"><span class="ic">🛒</span><span>Vender<small>dinheiro, Pix, cartão ou crediário</small></span></button>
   <button class="acao" data-ia="crediario" style="background:#8a6d00"><span class="ic">📒</span><span>Recebi uma parcela<small>cliente veio pagar o crediário</small></span></button>
   <button class="acao" data-ia="recepcao" style="background:#1f5fbf"><span class="ic">📦</span><span>Chegou mercadoria<small>com a nota do fornecedor na mão</small></span></button>
@@ -229,8 +230,8 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 </section>
 <!-- v1.0: AJUDA REMOTA -->
 <section id="fotos">
- <div class="card"><h2>📷 Foto de boleto ou comprovante</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
-  <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="outro">📄 Outro papel</button></div>
+ <div class="card"><h2>📷 Foto de papel ou mercadoria</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
+  <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="mercadoria">📦 Chegou mercadoria</button><button data-v="outro">📄 Outro papel</button></div>
   <div class="row"><div><label>Valor R$ (se souber)</label><input id="ft-valor" inputmode="decimal"></div><div><label>Do que é (se quiser)</label><input id="ft-obs" placeholder="ex.: luz, fornecedor, cliente"></div></div>
   <div class="row"><label class="big" style="text-align:center;cursor:pointer;background:#0b6e4f;color:#fff;border-radius:12px">📷 Tirar foto<input id="ft-cam" type="file" accept="image/*" capture="environment" style="display:none"></label><label class="big sec" style="text-align:center;cursor:pointer;border-radius:12px">🖼️ Galeria ou PDF<input id="ft-gal" type="file" accept="image/*,application/pdf" multiple style="display:none"></label></div>
   <div class="fotoprev" id="ft-prev"></div>
@@ -297,7 +298,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 
 <!-- RECEPÇÃO (v0.7) -->
 <section id="recepcao">
- <div class="card"><h2>📦 Chegou mercadoria</h2><p class="muted">Toda nota de fornecedor passa primeiro por aqui (e, no papel, pela pasta RECEPÇÃO). Confira o que chegou com a nota na mão, lance no estoque e só então guarde a nota na pasta da frente.</p><div class="kpis" id="rc-kpis"></div>
+ <div class="card"><h2>📦 Chegou mercadoria</h2><button class="big" id="rc-foto" style="background:#0b6e4f;margin:6px 0 10px">📷 Só tirar foto da nota e da mercadoria<small style="display:block;font-size:15px;font-weight:normal">a foto vai para a pasta e o Alex lança no estoque</small></button><p class="muted">Toda nota de fornecedor passa primeiro por aqui (e, no papel, pela pasta RECEPÇÃO). Confira o que chegou com a nota na mão, lance no estoque e só então guarde a nota na pasta da frente.</p><div class="kpis" id="rc-kpis"></div>
   <button class="big" id="rc-nova">+ Nova recepção (digitar a nota)</button>
   <label>Ou abra o arquivo XML da nota (o fornecedor manda por e-mail ou WhatsApp)</label><input type="file" id="rc-xml" accept=".xml,text/xml">
   <label>Ou uma planilha CSV da nota (por exemplo, a foto da nota lida no Claude; modelo na pasta modelos)</label><input type="file" id="rc-csv" accept=".csv,text/csv"><datalist id="lista-forn"></datalist></div>
@@ -403,7 +404,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.14.1 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.15 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -599,10 +600,11 @@ $("#a-logo-rec").onchange=e=>lerImagem(e.target,"logoRecibo",576);$("#a-logo-ic"
 $("#a-logo-tira").onclick=()=>{if(!confirm("Tirar as imagens da marca do recibo e do topo?"))return;delete D.cfg.logoRecibo;delete D.cfg.logoIcone;save();render()};
 function renderMarca(){[["a-logo-rec-v","logoRecibo"],["a-logo-ic-v","logoIcone"]].forEach(([i,k])=>{const el=$("#"+i);if(D.cfg[k]){el.src=D.cfg[k];el.style.display=""}else el.style.display="none"})}
 /* v0.9: MODO BALCÃO (simples) */
-const modoSimples=()=>D.cfg.modo!=="completo";
+let MODO="simples";delete D.cfg.modo; /* v1.15: modo completo vale só até fechar o app */
+const modoSimples=()=>MODO!=="completo";
 $("#h-inicio").onclick=()=>irPara("inicio");
-$("#modo-btn").onclick=()=>{D.cfg.modo=modoSimples()?"completo":"simples";save();render();window.scrollTo(0,0);toast(modoSimples()?"Modo balcão: só o essencial":"Todas as abas abertas")};
-const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de boleto ou comprovante"]};
+$("#modo-btn").onclick=()=>{MODO=modoSimples()?"completo":"simples";render();window.scrollTo(0,0);toast(modoSimples()?"Modo balcão: só o essencial":"Todas as abas abertas")};
+const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de papel ou mercadoria"]};
 function tirarFoco(){document.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));$("#foco-bar").classList.remove("on");document.body.classList.remove("focado");document.querySelectorAll(".foco-mais").forEach(x=>x.remove())}
 function focar(a){const f=FOCO[a]||[a,null,""];irPara(f[0]);if(!modoSimples())return;const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
  if(f[1]){cards.forEach((c,i)=>c.classList.toggle("fora",!f[1].includes(i)));const m=document.createElement("div");m.className="card foco-mais";m.innerHTML='<button class="big sec">🏠 Voltar ao início</button><button class="big sec" style="font-size:16px;margin-top:8px">Mostrar o resto desta tela</button>';sec.appendChild(m);const bs=m.querySelectorAll("button");bs[0].onclick=()=>irPara("inicio");bs[1].onclick=()=>{sec.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));m.remove()}}
@@ -614,6 +616,7 @@ const FKEY=KEY+"_fotos";let FT={tipo:"",arq:[]};
 const filaFotos=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||"[]")}catch(e){return[]}};
 const salvaFila=f=>{try{localStorage.setItem(FKEY,JSON.stringify(f));return true}catch(e){toast("Memória cheia: envie as fotos guardadas antes de tirar outras");return false}};
 opts("#ft-tipo",v=>{FT.tipo=v});
+$("#rc-foto").onclick=()=>{focar("fotos");const b=document.querySelector('#ft-tipo button[data-v="mercadoria"]');if(b)b.click();$("#ft-obs").placeholder="ex.: fornecedor, quantos volumes"};
 function lerFoto(file){return new Promise((ok,er)=>{const rd=new FileReader();rd.onerror=er;if(file.type==="application/pdf"){if(file.size>8e6){toast("PDF muito grande (máx. 8 MB)");return ok(null)}rd.onload=()=>ok({mime:"application/pdf",b64:String(rd.result).split(",")[1],ext:"pdf",prev:""});return rd.readAsDataURL(file)}
  rd.onload=()=>{const im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",0.72);ok({mime:"image/jpeg",b64:u.split(",")[1],ext:"jpg",prev:u})};im.onerror=()=>ok(null);im.src=rd.result};rd.readAsDataURL(file)})}
 async function escolheuFotos(inp){for(const f of inp.files){const x=await lerFoto(f);if(x)FT.arq.push(x)}inp.value="";mostraPrev()}
