@@ -104,8 +104,10 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 
 <!-- VENDER -->
 <section id="inicio" class="on">
+ <div class="card" id="i-recados" style="display:none;border:3px solid #4a148c"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
   <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
+  <button class="acao" data-ia="falar" style="background:#4a148c"><span class="ic">🎙️</span><span>Falar com o sistema<small>produto sem cadastro, dúvida ou pedido: grave um áudio ou fale e o celular escreve</small></span></button>
   <button class="acao" data-ia="vender"><span class="ic">🛒</span><span>Vender<small>dinheiro, Pix, cartão ou crediário</small></span></button>
   <button class="acao" data-ia="crediario" style="background:#8a6d00"><span class="ic">📒</span><span>Recebi uma parcela<small>cliente veio pagar o crediário</small></span></button>
   <button class="acao" data-ia="recepcao" style="background:#1f5fbf"><span class="ic">📦</span><span>Chegou mercadoria<small>com a nota do fornecedor na mão</small></span></button>
@@ -254,6 +256,19 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <input type="file" id="fo-csv" accept=".csv,text/csv"> <button class="big sec" id="fo-exp">📄 Baixar planilha de fornecedores</button></div>
 </section>
 <!-- v1.0: AJUDA REMOTA -->
+<section id="falar">
+ <div class="card"><h2>🎙️ Falar com o sistema</h2>
+  <p class="muted" style="font-size:17px">Explique do seu jeito: um produto que não está no app, um preço, uma venda que ficou no papel, uma dúvida. O Alex (com a ajuda do Claude) lê, arruma o app e responde aqui no Início.</p>
+  <button class="big" id="fa-grava" style="background:#4a148c;font-size:24px">🎙️ Gravar áudio</button>
+  <p id="fa-tempo" class="muted" style="font-size:20px"></p>
+  <audio id="fa-ouvir" controls style="width:100%;display:none"></audio>
+  <label style="margin-top:14px">Ou escreva aqui (dica: toque no 🎤 do teclado e fale, o celular escreve para você)</label>
+  <textarea id="fa-txt" rows="4" style="width:100%;font-size:19px;box-sizing:border-box" placeholder="ex.: chegou luva preta tamanho G, 5 caixas, vender a 45 reais"></textarea>
+  <button class="big" id="fa-enviar" style="display:none">✅ Enviar para o sistema</button>
+  <p id="fa-st" class="muted" style="font-size:17px"></p>
+ </div>
+ <div class="card"><h3>O que você já mandou hoje</h3><div id="fa-lista"></div></div>
+</section>
 <section id="fotos">
  <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
   <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="vendi">🛒 Vendi (anotei no papel)</button><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="mercadoria">📦 Chegou mercadoria</button><button data-v="outro">📄 Outro papel</button></div>
@@ -429,7 +444,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.17 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.18 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -629,7 +644,7 @@ let MODO="simples";delete D.cfg.modo; /* v1.15: modo completo vale só até fech
 const modoSimples=()=>MODO!=="completo";
 $("#h-inicio").onclick=()=>irPara("inicio");
 $("#modo-btn").onclick=()=>{MODO=modoSimples()?"completo":"simples";render();window.scrollTo(0,0);toast(modoSimples()?"Modo balcão: só o essencial":"Todas as abas abertas")};
-const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de um papel"],estoque:["estoque",null,"📦 Estoque"],mes:["mes",null,"📊 Resumo do mês"],graficos:["graficos",null,"📈 Gráficos"],fornecedores:["fornecedores",null,"🚚 Fornecedores"]};
+const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de um papel"],falar:["falar",null,"🎙️ Falar com o sistema"],estoque:["estoque",null,"📦 Estoque"],mes:["mes",null,"📊 Resumo do mês"],graficos:["graficos",null,"📈 Gráficos"],fornecedores:["fornecedores",null,"🚚 Fornecedores"]};
 function tirarFoco(){document.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));$("#foco-bar").classList.remove("on");document.body.classList.remove("focado");document.querySelectorAll(".foco-mais").forEach(x=>x.remove())}
 function focar(a){const f=FOCO[a]||[a,null,""];irPara(f[0]);const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
  if(f[1]){cards.forEach((c,i)=>c.classList.toggle("fora",!f[1].includes(i)));const m=document.createElement("div");m.className="card foco-mais";m.innerHTML='<button class="big sec">🏠 Voltar ao início</button><button class="big sec" style="font-size:16px;margin-top:8px">Mostrar o resto desta tela</button>';sec.appendChild(m);const bs=m.querySelectorAll("button");bs[0].onclick=()=>irPara("inicio");bs[1].onclick=()=>{sec.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));m.remove()}}
@@ -1407,7 +1422,30 @@ $("#sc-ok").onclick=()=>{const forma=optVal("#sc-forma"),mei=optVal("#sc-mei"),m
 function renderSacola(){$("#sc-frentes").innerHTML=D.cfg.frentes.map(n=>{const i=frInfo(n);return `<button data-v="${esc(n)}" style="border-color:${i.cor}" class="${SCF===n?"on":""}">${i.ic} ${esc(n)}</button>`}).join("");
  document.querySelectorAll("#sc-frentes button").forEach(b=>b.onclick=()=>{SCF=SCF===b.dataset.v?"":b.dataset.v;$("#sc-busca").value="";document.querySelectorAll("#sc-frentes button").forEach(x=>x.classList.toggle("on",x.dataset.v===SCF));scBusca()});
  $("#sc-mei").innerHTML=["mei1","mei2"].map(k=>`<button data-v="${k}">${esc(meiNome(k))}</button>`).join("");opts("#sc-mei");scBusca();scDesenha()}
-renderSacola();
+/* v1.18: FALAR COM O SISTEMA (áudio ou texto vai para a pasta da loja pelo mesmo caminho das fotos; a resposta volta como recado) */
+let FA={rec:null,partes:[],audio:null,t0:0,timer:null};
+function faPronto(){$("#fa-enviar").style.display=(FA.audio||$("#fa-txt").value.trim())?"":"none"}
+$("#fa-txt").addEventListener("input",faPronto);
+$("#fa-grava").onclick=async()=>{
+ if(FA.rec&&FA.rec.state==="recording"){FA.rec.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder)return toast("Este aparelho não grava áudio aqui. Use o 🎤 do teclado na caixa de texto.");
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mt=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":(MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"");
+  FA.rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{});FA.partes=[];FA.rec.ondataavailable=e=>e.data.size&&FA.partes.push(e.data);
+  FA.rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(FA.timer);const bl=new Blob(FA.partes,{type:FA.rec.mimeType||"audio/webm"});const rd=new FileReader();rd.onload=()=>{FA.audio={mime:(bl.type||"audio/webm").split(";")[0],ext:/mp4/.test(bl.type)?"m4a":"webm",b64:String(rd.result).split(",")[1]};$("#fa-ouvir").src=URL.createObjectURL(bl);$("#fa-ouvir").style.display="";$("#fa-grava").textContent="🎙️ Gravar de novo";$("#fa-tempo").textContent="Áudio pronto. Ouça se quiser e toque em Enviar.";faPronto()};rd.readAsDataURL(bl)};
+  FA.rec.start();FA.t0=Date.now();$("#fa-grava").textContent="⏹️ Parar e guardar";FA.timer=setInterval(()=>{const s=Math.round((Date.now()-FA.t0)/1000);$("#fa-tempo").textContent="🔴 Gravando… "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=180)FA.rec.stop()},500)}
+ catch(e){toast("O celular não deixou usar o microfone. Toque em Permitir quando ele perguntar.")}};
+$("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.audio&&!txt)return;const fila=filaFotos(),dt=new Date(),b=D.cfg.aparelho+"-"+dt.getTime().toString(36),base={data:hoje(),hora:dt.toTimeString().slice(0,5),valor:"",obs:txt.slice(0,40)};
+ if(FA.audio)fila.push({...base,fid:b+"-a",tipo:"audio",mime:FA.audio.mime,ext:FA.audio.ext,b64:FA.audio.b64});
+ if(txt)fila.push({...base,fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});
+ if(!salvaFila(fila))return;(D.falas=D.falas||[]).push({data:hoje(),hora:base.hora,audio:!!FA.audio,txt});save();
+ FA.audio=null;$("#fa-txt").value="";$("#fa-ouvir").style.display="none";$("#fa-grava").textContent="🎙️ Gravar áudio";$("#fa-tempo").textContent="";faPronto();
+ $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado. A resposta aparece no Início.";renderFalas()};
+function renderFalas(){const h=(D.falas||[]).filter(f=>f.data===hoje());$("#fa-lista").innerHTML=h.length?h.map(f=>`<p>${f.hora} · ${f.audio?"🎙️ áudio":""}${f.audio&&f.txt?" + ":""}${f.txt?"✍️ "+esc(f.txt.slice(0,80)):""}</p>`).join(""):'<p class="muted">Nada ainda hoje.</p>';
+ const r=(D.recados||[]).filter(x=>!x.lido);$("#i-recados").style.display=r.length?"":"none";
+ $("#i-recados").innerHTML=r.length?`<h2>💬 Recado do sistema</h2>`+r.map(x=>`<p style="font-size:19px;white-space:pre-line">${esc(x.msg)}</p><p class="muted">${fdata(x.data)}</p><button class="big sec" data-rclido="${x.id}">👍 Entendi</button>`).join("<hr>"):"";
+ document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas()})}
+IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),msg:m,lido:null})});save();renderFalas()};
+renderSacola();renderFalas();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
 function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);const t=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();if(!t)return;
