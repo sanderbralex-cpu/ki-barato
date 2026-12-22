@@ -105,6 +105,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- VENDER -->
 <section id="inicio" class="on">
  <div class="card" id="i-recados" style="display:none;border:3px solid #4a148c"></div>
+ <div class="card" id="i-leitura" style="display:none;border:3px solid #0b6e4f"></div>
  <div class="card" id="i-pdia" style="display:none;border:3px dashed #2e7d32"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
   <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
@@ -452,7 +453,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.24 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.25 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -680,10 +681,10 @@ async function enviarFotos(manual){const url=(D.cfg.nuvemUrl||"").trim();let fil
  if(!navigator.onLine){$("#ft-st").textContent="📦 "+fila.length+" foto(s) guardada(s): vão sozinhas quando a internet voltar.";if(manual)toast("Sem internet: a foto fica guardada");return}
  if(enviarFotos.ocupado)return;enviarFotos.ocupado=true;$("#ft-st").textContent="⏳ Enviando…";let env=0,erro="";
  try{for(const f of fila.slice()){const r=await (await fetch(url,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"foto",aparelho:D.cfg.aparelho||"",foto:f})})).json();
-   if(r.ok&&r.foto_ok){fila=filaFotos().filter(x=>x.fid!==f.fid);salvaFila(fila);(D.fotosEnv=D.fotosEnv||[]).push({data:f.data,hora:f.hora,tipo:f.tipo,valor:f.valor,obs:f.obs,arquivo:r.arquivo||""});env++}
+   if(r.ok&&r.foto_ok){fila=filaFotos().filter(x=>x.fid!==f.fid);salvaFila(fila);(D.fotosEnv=D.fotosEnv||[]).push({data:f.data,hora:f.hora,tipo:f.tipo,valor:f.valor,obs:f.obs,arquivo:r.arquivo||"",fid:f.fid});if(r.leitura&&r.leitura.situacao){const fe=D.fotosEnv[D.fotosEnv.length-1];fe.leitura=r.leitura;if(r.leitura.situacao==="nao_entendi")fe.lida="nao"}env++}
    else{erro=r.ok?"script antigo":"recusado";break}}}
  catch(e){erro="sem conexão"}finally{enviarFotos.ocupado=false}
- if(env){D.fotosEnv=D.fotosEnv.slice(-200);localStorage.setItem(KEY,JSON.stringify(D))}
+ if(env){D.fotosEnv=D.fotosEnv.slice(-200);localStorage.setItem(KEY,JSON.stringify(D));if(typeof renderLeitura==="function")renderLeitura()}
  const rest=filaFotos().length;$("#ft-st").textContent=(env?"✅ "+env+" foto(s) enviada(s). Quando o sistema ler, a resposta aparece no Início e fica em 🎙️ Falar com o sistema → Nossa conversa. ":"")+(rest?"📦 "+rest+" ainda guardada(s)"+(erro==="script antigo"?": o Alex precisa atualizar o script da planilha (v1.7.1).":" (tenta de novo sozinho)."):"");
  if(manual&&env)toast("Foto enviada ✔")}
 function renderFotos(){const h=hoje();const ls=(D.fotosEnv||[]).filter(x=>x.data===h),fila=filaFotos();const T={paguei:"💸 Paguei",recebi:"💰 Recebi",boleto:"🧾 Boleto",outro:"📄 Outro"};
@@ -1500,6 +1501,24 @@ function renderPdia(){const c=$("#i-pdia");if(!c)return;let q=D.cfg.pdia;
  $("#pd-nao").onclick=()=>{D.cfg.pdiaPula=D.cfg.pdiaPula||{};const d=new Date();d.setDate(d.getDate()+7);D.cfg.pdiaPula[p.id]=d.toISOString().slice(0,10);q.ok="pulei";save();renderPdia()}}
 opts("#sc-forma2",()=>{});$("#sc-v1").addEventListener("input",()=>{const tot=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0)),v1=numBR($("#sc-v1").value)||0;$("#sc-resto").textContent=v1>0&&v1<tot?"O resto: "+brl(tot-v1):""});
 renderSacola();renderFalas();renderPdia();
+/* v1.25: LEITURA DA FOTO NA HORA (Alex, 22/12). A planilha pede ao Claude para ler a foto; o app mostra o que entendeu e só lança com o ✔ da dona. */
+const ACAO_TXT={produto_novo:"Produto novo",preco:"Preço",estoque:"Estoque",venda_papel:"Venda anotada",conta:"Conta",outro:"Outro"};
+function aplicaItem(it){if(!it.produto)return false;if(!["produto_novo","preco","estoque"].includes(it.acao))return false;
+ let p=D.prods.find(x=>x.nome.toLowerCase()===it.produto.toLowerCase());if(!p){if(it.acao!=="produto_novo")return false;p={id:id(),nome:it.produto,cat:"",frente:"Loja geral",custo:0,preco:0,qt:0,entradas:[]};D.prods.push(p)}
+ if(it.frente)p.frente=it.frente;if(it.categoria)p.cat=it.categoria;if(it.marca)p.marca=it.marca;if(it.especificacao)p.espec=it.especificacao;if(it.unidade)p.unidade=it.unidade;if(it.validade)p.validade=it.validade;
+ const ean=String(it.ean||"").replace(/\D/g,"");if(ean.length>=6&&!prodPorCodigo(ean))p.ean=ean;if(it.preco!=null&&it.preco>0)p.preco=r2(it.preco);if(it.qtde!=null&&it.qtde>=0)p.qt=it.qtde;return true}
+function renderLeitura(){const pend=(D.fotosEnv||[]).filter(f=>f.leitura&&!f.leitura.resolvida);const c=$("#i-leitura");if(!c)return;c.style.display=pend.length?"":"none";if(!pend.length){c.innerHTML="";return}
+ const f=pend[0],L=f.leitura,ok=L.situacao==="entendi",its=(L.itens||[]).filter(i=>i.produto);
+ c.innerHTML=`<h2>${ok?"📷 Entendi a sua foto":L.situacao==="erro"?"📷 Foto guardada":"📷 Não entendi a foto"}</h2><p class="muted">Foto de ${fdata(f.data)} ${f.hora||""}</p><p style="font-size:19px">${esc(L.resumo||"")}</p>`+
+  (its.length?`<ul style="font-size:18px">${its.map(i=>`<li><b>${esc(i.produto)}</b>${i.preco!=null?" · "+brl(i.preco):""}${i.qtde!=null?" · "+i.qtde+" "+esc(i.unidade||""):""} <span class="muted">(${esc(ACAO_TXT[i.acao]||i.acao)}${i.ja_cadastrado?", já está no app":""})</span></li>`).join("")}</ul>`:"")+
+  (L.pergunta?`<p style="font-size:18px">❓ ${esc(L.pergunta)}</p>`:"")+
+  (ok&&its.some(i=>["produto_novo","preco","estoque"].includes(i.acao))?`<button class="big" id="lt-ok" style="background:#2e7d32">✔ Está certo: lançar no app</button>`:"")+
+  `<button class="big sec" id="lt-falar">✏️ Não é isso: explicar por áudio ou texto</button><button class="big sec" id="lt-depois">${ok?"Deixar para o Alex conferir":"Entendi"}</button>`;
+ const fecha=(lida,msg)=>{L.resolvida=hoje();f.lida=lida;save();renderLeitura();renderFalas();if(msg)toast(msg)};
+ const bo=$("#lt-ok");if(bo)bo.onclick=()=>{let n=0;its.forEach(i=>{if(aplicaItem(i))n++});const dt=new Date();(D.falas=D.falas||[]).push({data:hoje(),hora:dt.toTimeString().slice(0,5),audio:false,txt:"Confirmei a leitura da foto de "+(f.hora||"")+": "+its.map(i=>i.produto+(i.preco!=null?" "+brl(i.preco):"")).join("; ")});fecha("ok",n+" item(ns) lançado(s) ✔");render()};
+ $("#lt-falar").onclick=()=>{fecha(f.lida||"nao");focar("falar");const t=$("#fa-txt");t.value="Sobre a foto de "+fdata(f.data)+" "+(f.hora||"")+": ";faPronto();t.focus()};
+ $("#lt-depois").onclick=()=>fecha(ok?"":"nao","Fica para o Alex conferir")}
+renderLeitura();
 // v1.22: links do pedido e do portfólio para compartilhar (Alex, 22/12). Vêm do lote config ou do endereço do app (/app/).
 function linksCat(){const b=/\/app\/(index\.html)?$/.test(location.pathname)?new URL("../",location.href).href:"";
  const ped=D.cfg.linkPedido||b,pdf=D.cfg.linkPortf||(b?b+"portfolio/portfolio-tatuagem.pdf":"");return{ped,pdf,pf:pdf.replace(/portfolio-tatuagem\.pdf.*$/,"")}}
