@@ -117,6 +117,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <button class="acao" data-ia="contas" style="background:#555"><span class="ic">🧾</span><span>Pagar uma conta<small>luz, internet, boleto, DAS</small></span></button>
   <button class="acao" data-ia="fechar" style="background:#0f7c86"><span class="ic">🔒</span><span>Fechar o dia<small>contar o dinheiro da gaveta</small></span></button>
   <button class="acao" id="ia-copia" data-ia="config" style="background:#2e7d32"><span class="ic">💾</span><span>Guardar cópia<small>todo sábado</small></span></button>
+  <button class="acao" data-ia="catalogo" style="background:#2e7d32"><span class="ic">🔗</span><span>Mandar o catálogo<small>link do pedido e portfólio em PDF para o cliente</small></span></button>
   <button class="acao" data-ia="vitrine" style="background:#ad1457"><span class="ic">📸</span><span>Mostrar nas redes<small>texto pronto para Instagram e TikTok</small></span></button>
   <button class="acao" data-ia="ajuda" style="background:#37474f"><span class="ic">🆘</span><span>Pedir ajuda ao Alex<small>e mandar o resumo do dia</small></span></button>
  </div><h3 style="margin-top:18px">Outras telas</h3><div class="acoes outras"><button class="acao" data-ia="estoque" style="background:#5d4037"><span class="ic">📦</span><span>Estoque<small>o que tem na prateleira</small></span></button><button class="acao" data-ia="mes" style="background:#1565c0"><span class="ic">📊</span><span>Resumo do mês<small>vendas, gastos e limite do MEI</small></span></button><button class="acao" data-ia="graficos" style="background:#00695c"><span class="ic">📈</span><span>Gráficos<small>vendas e margem</small></span></button><button class="acao" data-ia="fornecedores" style="background:#455a64"><span class="ic">🚚</span><span>Fornecedores<small>de quem a loja compra</small></span></button></div></div>
@@ -230,6 +231,8 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- CAIXA -->
 <!-- v1.0: VITRINE (redes sociais) -->
 <section id="vitrine">
+ <div class="card" id="cat-card"><h2>🔗 Mandar o catálogo ao cliente</h2><p class="muted">O cliente abre o link no celular, escolhe os produtos e manda o pedido pronto pelo WhatsApp da loja. O portfólio é o PDF com fotos e preços.</p><div id="cat-links"></div>
+  <div class="row"><button class="big" id="cat-ped" style="background:#2e7d32">📲 Mandar o link do pedido</button><button class="big" id="cat-pdf" style="background:#ad1457">📄 Mandar o portfólio (PDF)</button></div><button class="big sec" id="cat-cop">📋 Copiar os dois links</button><p class="muted" id="cat-st"></p></div>
  <div class="card"><h2>📸 Mostrar produto nas redes</h2><p class="muted">Escolha o produto. O app escreve o texto pronto; você copia e cola no Instagram, no TikTok ou no WhatsApp, ou manda para o Alex postar.</p>
   <label>Que tipo de postagem?</label>
   <div class="opts" id="vt-tipo"><button data-v="chegou" class="on">✨ Chegou novidade</button><button data-v="oferta">🔥 Oferta</button><button data-v="encomenda">🚤 Sob encomenda de Manaus</button></div>
@@ -449,7 +452,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.21 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.22 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -651,9 +654,9 @@ let MODO="simples";delete D.cfg.modo; /* v1.15: modo completo vale só até fech
 const modoSimples=()=>MODO!=="completo";
 $("#h-inicio").onclick=()=>irPara("inicio");
 $("#modo-btn").onclick=()=>{MODO=modoSimples()?"completo":"simples";render();window.scrollTo(0,0);toast(modoSimples()?"Modo balcão: só o essencial":"Todas as abas abertas")};
-const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de um papel"],falar:["falar",null,"🎙️ Falar com o sistema"],estoque:["estoque",null,"📦 Estoque"],mes:["mes",null,"📊 Resumo do mês"],graficos:["graficos",null,"📈 Gráficos"],fornecedores:["fornecedores",null,"🚚 Fornecedores"]};
+const FOCO={vender:["vender",[0],"🛒 Vender"],crediario:["crediario",[2,3],"📒 Recebi uma parcela"],recepcao:["recepcao",[0,1,2],"📦 Chegou mercadoria"],pedidos:["pedidos",[1,2,3,4],"📝 Orçamento ou reserva"],caixa:["caixa",[1],"💸 Saiu dinheiro"],fechar:["caixa",[2],"🔒 Fechar o dia"],contas:["contas",[1,3],"🧾 Pagar uma conta"],config:["config",null,"💾 Guardar cópia"],catalogo:["vitrine",[0],"🔗 Mandar o catálogo"],vitrine:["vitrine",null,"📸 Mostrar nas redes"],ajuda:["ajuda",null,"🆘 Pedir ajuda ao Alex"],fotos:["fotos",null,"📷 Foto de um papel"],falar:["falar",null,"🎙️ Falar com o sistema"],estoque:["estoque",null,"📦 Estoque"],mes:["mes",null,"📊 Resumo do mês"],graficos:["graficos",null,"📈 Gráficos"],fornecedores:["fornecedores",null,"🚚 Fornecedores"]};
 function tirarFoco(){document.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));$("#foco-bar").classList.remove("on");document.body.classList.remove("focado");document.querySelectorAll(".foco-mais").forEach(x=>x.remove())}
-function focar(a){const f=FOCO[a]||[a,null,""];irPara(f[0]);const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
+function focar(a){if(a==="catalogo"&&typeof renderCat==="function")renderCat();const f=FOCO[a]||[a,null,""];irPara(f[0]);const sec=$("#"+f[0]);const cards=[...sec.querySelectorAll(":scope > .card")];
  if(f[1]){cards.forEach((c,i)=>c.classList.toggle("fora",!f[1].includes(i)));const m=document.createElement("div");m.className="card foco-mais";m.innerHTML='<button class="big sec">🏠 Voltar ao início</button><button class="big sec" style="font-size:16px;margin-top:8px">Mostrar o resto desta tela</button>';sec.appendChild(m);const bs=m.querySelectorAll("button");bs[0].onclick=()=>irPara("inicio");bs[1].onclick=()=>{sec.querySelectorAll(".fora").forEach(x=>x.classList.remove("fora"));m.remove()}}
  $("#foco-tit").textContent=f[2];$("#foco-bar").classList.add("on");document.body.classList.add("focado")}
 $("#foco-volta").onclick=()=>irPara("inicio");
@@ -1193,7 +1196,7 @@ lerArquivo($("#b-cat"),IMP.catalogo=(rows,nome)=>{const ok=rows.filter(r=>r.prod
   const c=numBR(r.custo),pr=numBR(r.preco),q=numBR(r.qtde);if(c!=null)p.custo=c;if(pr!=null)p.preco=pr;if(q!=null)p.qt=q;
   if(p.frente&&!D.cfg.frentes.includes(p.frente))D.cfg.frentes.push(p.frente)});
  save();render();toast(`${ok.length} produtos importados (${novos} novos)`)});
-IMP.config=(rows)=>{const OK={loja:"loja",cidade:"cidade",telefone:"fone",fone:"fone",endereco:"endereco",mei1:"mei1",mei2:"mei2",cnpj1:"cnpj1",cnpj2:"cnpj2",ie1:"ie1",ie2:"ie2",instagram:"insta",insta:"insta",tiktok:"tiktok",lema:"lema",pix1:"pix1",pix2:"pix2",chave_pix_mei1:"pix1",chave_pix_mei2:"pix2"};let n=0;
+IMP.config=(rows)=>{const OK={loja:"loja",cidade:"cidade",telefone:"fone",fone:"fone",endereco:"endereco",mei1:"mei1",mei2:"mei2",cnpj1:"cnpj1",cnpj2:"cnpj2",ie1:"ie1",ie2:"ie2",instagram:"insta",insta:"insta",tiktok:"tiktok",lema:"lema",pix1:"pix1",pix2:"pix2",chave_pix_mei1:"pix1",chave_pix_mei2:"pix2",link_pedido:"linkPedido",link_portfolio:"linkPortf"};let n=0;
  rows.forEach(r=>{const c=String(r.campo||"").trim().toLowerCase(),v=String(r.valor||"").trim();const k=OK[c];if(k&&v){D.cfg[k]=v;n++}
   else if((c==="logo_icone_png"||c==="logo_recibo_png")&&/^[A-Za-z0-9+/=]{100,}$/.test(v)){D.cfg[c==="logo_icone_png"?"logoIcone":"logoRecibo"]="data:image/png;base64,"+v;n++}});
  if(n){save();try{renderMeiOpts()}catch(e){}render()}toast(n+" dado(s) da loja atualizados pela planilha")};
@@ -1496,6 +1499,19 @@ function renderPdia(){const c=$("#i-pdia");if(!c)return;let q=D.cfg.pdia;
  $("#pd-nao").onclick=()=>{D.cfg.pdiaPula=D.cfg.pdiaPula||{};const d=new Date();d.setDate(d.getDate()+7);D.cfg.pdiaPula[p.id]=d.toISOString().slice(0,10);q.ok="pulei";save();renderPdia()}}
 opts("#sc-forma2",()=>{});$("#sc-v1").addEventListener("input",()=>{const tot=r2(SC.reduce((a,i)=>a+i.qt*i.preco,0)),v1=numBR($("#sc-v1").value)||0;$("#sc-resto").textContent=v1>0&&v1<tot?"O resto: "+brl(tot-v1):""});
 renderSacola();renderFalas();renderPdia();
+// v1.22: links do pedido e do portfólio para compartilhar (Alex, 22/12). Vêm do lote config ou do endereço do app (/app/).
+function linksCat(){const b=/\/app\/(index\.html)?$/.test(location.pathname)?new URL("../",location.href).href:"";
+ const ped=D.cfg.linkPedido||b,pdf=D.cfg.linkPortf||(b?b+"portfolio/portfolio-tatuagem.pdf":"");return{ped,pdf,pf:pdf.replace(/portfolio-tatuagem\.pdf.*$/,"")}}
+function compartilha(txt,arq){if(arq&&navigator.canShare&&navigator.canShare({files:[arq]}))return navigator.share({files:[arq],text:txt}).catch(()=>{});
+ if(navigator.share)return navigator.share({text:txt}).catch(()=>{});window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")}
+function renderCat(){const L=linksCat(),ok=L.ped||L.pdf;$("#cat-links").innerHTML=ok?`<p style="word-break:break-all">Pedido: <a href="${esc(L.ped)}" target="_blank">${esc(L.ped)}</a><br>Portfólio: <a href="${esc(L.pdf)}" target="_blank">${esc(L.pdf)}</a></p>`:'<p class="tag">O Alex ainda vai pôr os links aqui.</p>';
+ ["#cat-ped","#cat-pdf","#cat-cop"].forEach(q=>$(q).disabled=!ok)}
+$("#cat-ped").onclick=()=>{const L=linksCat();compartilha(`Monte seu pedido de tatuagem na ${D.cfg.loja||"loja"}: escolha os produtos, veja o total e mande pelo WhatsApp. ${L.ped}`)};
+$("#cat-pdf").onclick=async()=>{const L=linksCat(),txt=`Portfólio de tatuagem da ${D.cfg.loja||"loja"}, com fotos e preços: ${L.pf||L.pdf}`;$("#cat-st").textContent="Preparando o PDF…";
+ let arq=null;try{const r=await fetch(L.pdf,{cache:"no-cache"});if(r.ok)arq=new File([await r.blob()],"portfolio-tatuagem.pdf",{type:"application/pdf"})}catch(e){}
+ $("#cat-st").textContent=arq?"":"Sem internet para pegar o PDF: vai só o link.";compartilha(txt,arq)};
+$("#cat-cop").onclick=()=>{const L=linksCat(),t=`Pedido: ${L.ped}\nPortfólio: ${L.pdf}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("#cat-st").textContent="Links copiados.",()=>prompt("Copie:",t))};
+renderCat();
 render();
 /* v1.14: pedido compartilhado do WhatsApp (Compartilhar → app). O texto chega no endereço (?text=...) */
 function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);const t=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();if(!t)return;
