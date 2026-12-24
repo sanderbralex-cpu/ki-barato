@@ -454,7 +454,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.26.1 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.26.2 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1553,11 +1553,14 @@ function renderNovos(sel,soNomes){const c=$(sel);if(!c)return;let L=prodsDeFora(
  c.innerHTML=`<h2 style="margin-top:0">🆕 ${L.length>1?"Produtos vendidos que não estão":"Produto vendido que não está"} no app</h2><p class="muted" style="margin-top:0">Guardar deixa o produto pronto para a próxima venda, com o preço de agora. A quantidade em estoque fica para depois.</p>`+
  L.map((o,i)=>`<div style="border-top:1px dashed #999;padding:10px 0" data-nv="${i}"><b style="font-size:19px">${esc(o.nome)}</b><br><span class="muted">vendido ${o.vezes}× · ${brl(o.preco)} cada</span>
   <div class="row" style="margin-top:6px"><div><label>Preço de 1 (R$)</label><input data-np type="number" step="0.01" inputmode="decimal" value="${o.preco||""}"></div><div><label>Balcão</label><select data-nf>${fr.map(f=>`<option ${f===(o.frente||"Loja geral")?"selected":""}>${esc(f)}</option>`).join("")}</select></div></div>
-  <div class="row"><button class="big" data-ng style="background:#e65100">✔ Guardar no app</button><button class="big sec" data-nx>Não guardar</button></div></div>`).join("");
+  <div class="row"><button class="big" data-ng style="background:#e65100">✔ Guardar no app</button><button class="big sec" data-nx>Não guardar</button></div></div>`).join("")+(L.length>1?`<button class="big" id="nv-todos" style="background:#0b6e4f;margin-top:8px">✔ Guardar todos (${L.length})</button>`:"");
  c.querySelectorAll("[data-nv]").forEach(b=>{const o=L[Number(b.dataset.nv)];
   b.querySelector("[data-ng]").onclick=()=>{const pr=Number(b.querySelector("[data-np]").value)||0;if(!(pr>0))return toast("Escreva o preço");const f=b.querySelector("[data-nf]").value;
-   D.prods.push({id:id(),nome:o.nome,cat:"",frente:f,custo:0,preco:pr,qt:0,entradas:[],novoDaVenda:hoje()});save();toast("Guardado no app ✔");renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes);if(typeof scBusca==="function")scBusca()};
-  b.querySelector("[data-nx]").onclick=()=>{(D.cfg.foraIgnorados=D.cfg.foraIgnorados||[]).push(o.nome);save();renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes)}})}
+   const np={id:id(),nome:o.nome,cat:"",frente:f,custo:0,preco:pr,qt:0,entradas:[],novoDaVenda:hoje()};D.prods.push(np);try{save()}catch(e){D.prods=D.prods.filter(x=>x!==np);return toast("Não consegui guardar: a memória do app no celular está cheia. Avise o Alex.")}toast("✔ "+o.nome+" guardado no app");renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes);if(typeof scBusca==="function")scBusca()};
+  b.querySelector("[data-nx]").onclick=()=>{(D.cfg.foraIgnorados=D.cfg.foraIgnorados||[]).push(o.nome);save();renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes)}});
+ const bt=c.querySelector("#nv-todos");if(bt)bt.onclick=()=>{const add=[];let falta=0;c.querySelectorAll("[data-nv]").forEach(b=>{const o=L[Number(b.dataset.nv)],pr=Number(b.querySelector("[data-np]").value)||0;if(!(pr>0)){falta++;return}add.push({id:id(),nome:o.nome,cat:"",frente:b.querySelector("[data-nf]").value,custo:0,preco:pr,qt:0,entradas:[],novoDaVenda:hoje()})});
+  D.prods.push(...add);try{save()}catch(e){D.prods=D.prods.filter(x=>!add.includes(x));return toast("Não consegui guardar: a memória do app no celular está cheia. Avise o Alex.")}
+  toast("✔ "+add.length+" guardado"+(add.length>1?"s":"")+" no app"+(falta?" · "+falta+" sem preço ficou":""));renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes);if(typeof scBusca==="function")scBusca()}}
 renderNovos("#i-novos");
 </script>
 
