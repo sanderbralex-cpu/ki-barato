@@ -105,6 +105,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- VENDER -->
 <section id="inicio" class="on">
  <div class="card" id="i-recados" style="display:none;border:3px solid #4a148c"></div>
+ <div class="card" id="i-novos" style="display:none;border:3px solid #e65100"></div>
  <div class="card" id="i-leitura" style="display:none;border:3px solid #0b6e4f"></div>
  <div class="card" id="i-pdia" style="display:none;border:3px dashed #2e7d32"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
@@ -453,7 +454,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.25 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.26 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1101,7 +1102,7 @@ $("#v-prod").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const x=$(
 $("#v-prod").addEventListener("change",()=>{const x=$("#v-prod").value.trim();if(/^\d{6,14}$/.test(x))codigoLido(x,"venda")});
 $("#e-ean").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();codigoLido($("#e-ean").value,"estoque")}});
 {let kb="",kt=0;document.addEventListener("keydown",e=>{const tg=(e.target&&e.target.tagName)||"";if(/INPUT|TEXTAREA|SELECT/.test(tg))return;const n=Date.now();if(n-kt>80)kb="";kt=n;if(e.key==="Enter"){if(/^\d{6,14}$/.test(kb)){e.preventDefault();codigoLido(kb,"venda")}kb="";return}if(/^[0-9]$/.test(e.key))kb+=e.key})}
-function render(){
+function render(){if(typeof renderNovos==="function")renderNovos("#i-novos");
  $("#hoje").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
  $("#lista-prod").innerHTML=D.prods.map(p=>`<option value="${esc(p.nome)}">`).join("");
  $("#lista-cli").innerHTML=D.clientes.map(c=>`<option value="${esc(c.nome)}">`).join("");
@@ -1432,10 +1433,11 @@ $("#sc-ok").onclick=()=>{const forma=optVal("#sc-forma"),mei=optVal("#sc-mei"),m
  $("#sc-nao").onclick=()=>$("#sc-conf").style.display="none";
  $("#sc-sim").onclick=()=>{D.seq=(Number(D.seq)||0)+1;const num="V-"+String(D.seq).padStart(4,"0");const cli=$("#sc-cli").value.trim();
   const fr0=(D.prods.find(p=>p.id===SC[0].pid)||{}).frente||"Loja geral";SC.forEach(i=>{const p=D.prods.find(x=>x.id===i.pid);if(p&&!(Number(p.preco)>0))p.preco=i.preco});
+  const SCnovos=SC.filter(i=>!i.pid).map(i=>i.prod);
   const ids=fecharPedido({itens:SC.map(i=>({prod:i.prod,qt:i.qt,preco:i.preco})),total:tot,forma,maq,mei,frente:fr0,obs:"",pedido:num,cliNome:cli,pagtos});$("#sc-2f").open=false;$("#sc-v1").value="";document.querySelectorAll("#sc-forma2 button").forEach(b=>b.classList.remove("on"));
   save();render();toast("Venda registrada ✔");SC=[];scDesenha();scBusca();$("#sc-cli").value="";document.querySelectorAll("#sc-forma button,#sc-maq button,#sc-mei button").forEach(b=>b.classList.remove("on"));$("#sc-maq-box").style.display="none";
   $("#sc-conf").innerHTML=`<b>✔ Venda ${num} registrada: ${brl(tot)}.</b><div class="row"><button class="big" id="sc-rc">🧾 Recibo</button><button class="big sec" id="sc-nova">🧺 Próximo cliente</button></div>`;$("#sc-conf").style.display="block";
-  $("#sc-rc").onclick=()=>abrirRecibo(ids[0]);$("#sc-nova").onclick=()=>{$("#sc-conf").style.display="none";$("#sc-busca").focus()}}};
+  if(SCnovos.length)$("#sc-conf").insertAdjacentHTML("beforeend",'<div id="sc-novos" style="margin-top:12px"></div>'),renderNovos("#sc-novos",SCnovos);$("#sc-rc").onclick=()=>abrirRecibo(ids[0]);$("#sc-nova").onclick=()=>{$("#sc-conf").style.display="none";$("#sc-busca").focus()}}};
 function renderSacola(){$("#sc-frentes").innerHTML=D.cfg.frentes.map(n=>{const i=frInfo(n);return `<button data-v="${esc(n)}" style="border-color:${i.cor}" class="${SCF===n?"on":""}">${i.ic} ${esc(n)}</button>`}).join("");
  document.querySelectorAll("#sc-frentes button").forEach(b=>b.onclick=()=>{SCF=SCF===b.dataset.v?"":b.dataset.v;$("#sc-busca").value="";document.querySelectorAll("#sc-frentes button").forEach(x=>x.classList.toggle("on",x.dataset.v===SCF));scBusca()});
  $("#sc-mei").innerHTML=["mei1","mei2"].map(k=>`<button data-v="${k}">${esc(meiNome(k))}</button>`).join("");opts("#sc-mei");scBusca();scDesenha()}
@@ -1539,6 +1541,24 @@ function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);
  const tel=(t.match(/(?:whats(?:app)?|tel|fone|celular)\D{0,6}(\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4})/i)||[])[1];if(tel&&!$("#w-zap").value)$("#w-zap").value=tel;
  $("#w-ler").click();$("#w-card").scrollIntoView({behavior:"smooth"});toast("Pedido recebido do WhatsApp. Confira e toque em Separar e cobrar.")}catch(e){console.error(e)}}
 pedidoCompartilhado();
+
+/* v1.26: PRODUTO NOVO VENDIDO (Alex, 24/12). Item vendido por "Item que não está no app" ou "fora do cadastro" vira convite para guardar no cadastro. */
+function prodsDeFora(){const ign=(D.cfg.foraIgnorados||[]).map(x=>x.toLowerCase()),tem=new Set(D.prods.map(p=>p.nome.trim().toLowerCase())),lim=addDias(hoje(),-60),m={};
+ (D.vendas||[]).forEach(v=>{if(v.recebimento||v.sinal||!v.prod||v.data<lim)return;const n=String(v.prod).trim(),k=n.toLowerCase();if(tem.has(k)||ign.includes(k)||/^(recebimento|sinal|entrada)\b/i.test(n))return;
+  const pu=r2((Number(v.valor)||0)/(Number(v.qt)||1));const o=m[k]||(m[k]={nome:n,vezes:0,qt:0,preco:pu,frente:v.frente||""});o.vezes++;o.qt+=Number(v.qt)||1;o.preco=pu||o.preco;if(v.frente&&v.frente!=="Loja geral")o.frente=v.frente});
+ return Object.values(m)}
+function renderNovos(sel,soNomes){const c=$(sel);if(!c)return;let L=prodsDeFora();if(soNomes){const k=soNomes.map(x=>x.trim().toLowerCase());L=L.filter(o=>k.includes(o.nome.toLowerCase()))}
+ if(sel==="#i-novos")c.style.display=L.length?"":"none";if(!L.length){c.innerHTML=soNomes?"":"";return}
+ const fr=D.cfg.frentes||["Loja geral"];
+ c.innerHTML=`<h2 style="margin-top:0">🆕 ${L.length>1?"Produtos vendidos que não estão":"Produto vendido que não está"} no app</h2><p class="muted" style="margin-top:0">Guardar deixa o produto pronto para a próxima venda, com o preço de agora. A quantidade em estoque fica para depois.</p>`+
+ L.map((o,i)=>`<div style="border-top:1px dashed #999;padding:10px 0" data-nv="${i}"><b style="font-size:19px">${esc(o.nome)}</b><br><span class="muted">vendido ${o.vezes}× · ${brl(o.preco)} cada</span>
+  <div class="row" style="margin-top:6px"><div><label>Preço de 1 (R$)</label><input data-np type="number" step="0.01" inputmode="decimal" value="${o.preco||""}"></div><div><label>Balcão</label><select data-nf>${fr.map(f=>`<option ${f===(o.frente||"Loja geral")?"selected":""}>${esc(f)}</option>`).join("")}</select></div></div>
+  <div class="row"><button class="big" data-ng style="background:#e65100">✔ Guardar no app</button><button class="big sec" data-nx>Não guardar</button></div></div>`).join("");
+ c.querySelectorAll("[data-nv]").forEach(b=>{const o=L[Number(b.dataset.nv)];
+  b.querySelector("[data-ng]").onclick=()=>{const pr=Number(b.querySelector("[data-np]").value)||0;if(!(pr>0))return toast("Escreva o preço");const f=b.querySelector("[data-nf]").value;
+   D.prods.push({id:id(),nome:o.nome,cat:"",frente:f,custo:0,preco:pr,qt:0,entradas:[],novoDaVenda:hoje()});save();toast("Guardado no app ✔");renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes);if(typeof scBusca==="function")scBusca()};
+  b.querySelector("[data-nx]").onclick=()=>{(D.cfg.foraIgnorados=D.cfg.foraIgnorados||[]).push(o.nome);save();renderNovos("#i-novos");if(sel!=="#i-novos")renderNovos(sel,soNomes)}})}
+renderNovos("#i-novos");
 </script>
 
 </body>
