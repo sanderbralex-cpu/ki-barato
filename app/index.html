@@ -109,7 +109,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
  <div class="card" id="i-leitura" style="display:none;border:3px solid #0b6e4f"></div>
  <div class="card" id="i-pdia" style="display:none;border:3px dashed #2e7d32"></div>
  <div class="card"><h2>O que você vai fazer agora?</h2><div class="acoes">
-  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto e o Alex lança no app</small></span></button>
+  <button class="acao foto" data-ia="fotos"><span class="ic">📷</span><span>Foto de um papel<small>venda anotada no caderno, boleto, comprovante ou mercadoria que chegou: tire a foto: o sistema lê e mostra o que entendeu para você confirmar</small></span></button>
   <button class="acao" data-ia="falar" style="background:#4a148c"><span class="ic">🎙️</span><span>Falar com o sistema<small>grave um áudio ou escreva; as respostas ficam guardadas na conversa</small></span></button>
   <button class="acao" data-ia="vender"><span class="ic">🛒</span><span>Vender<small>dinheiro, Pix, cartão ou crediário</small></span></button>
   <button class="acao" data-ia="crediario" style="background:#8a6d00"><span class="ic">📒</span><span>Recebi uma parcela<small>cliente veio pagar o crediário</small></span></button>
@@ -280,7 +280,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
  <div class="card" id="fa-conversa"><h3>💬 Nossa conversa</h3><p class="muted" style="font-size:16px">Tudo o que você mandou e todas as respostas ficam guardados aqui, inteiros. O mais novo fica em cima.</p><div id="fa-lista"></div><button class="big sec" id="fa-mais" style="display:none">Ver mensagens mais antigas</button></div>
 </section>
 <section id="fotos">
- <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis), e o Alex lança no app.</p>
+ <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis). O sistema lê a foto e mostra no Início o que entendeu: você confere e toca em ✔.</p>
   <label>O que é?</label><div class="opts" id="ft-tipo"><button data-v="vendi">🛒 Vendi (anotei no papel)</button><button data-v="paguei">💸 Paguei</button><button data-v="recebi">💰 Recebi</button><button data-v="boleto">🧾 Boleto para pagar</button><button data-v="mercadoria">📦 Chegou mercadoria</button><button data-v="outro">📄 Outro papel</button></div>
   <div class="row"><div><label>Valor R$ (se souber)</label><input id="ft-valor" inputmode="decimal"></div><div><label>Do que é (se quiser)</label><input id="ft-obs" placeholder="ex.: luz, fornecedor, cliente"></div></div>
   <div class="row"><label class="big" style="text-align:center;cursor:pointer;background:#0b6e4f;color:#fff;border-radius:12px">📷 Tirar foto<input id="ft-cam" type="file" accept="image/*" capture="environment" style="display:none"></label><label class="big sec" style="text-align:center;cursor:pointer;border-radius:12px">🖼️ Galeria ou PDF<input id="ft-gal" type="file" accept="image/*,application/pdf" multiple style="display:none"></label></div>
@@ -348,7 +348,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 
 <!-- RECEPÇÃO (v0.7) -->
 <section id="recepcao">
- <div class="card"><h2>📦 Chegou mercadoria</h2><button class="big" id="rc-foto" style="background:#0b6e4f;margin:6px 0 10px">📷 Só tirar foto da nota e da mercadoria<small style="display:block;font-size:15px;font-weight:normal">a foto vai para a pasta e o Alex lança no estoque</small></button><p class="muted">Toda nota de fornecedor passa primeiro por aqui (e, no papel, pela pasta RECEPÇÃO). Confira o que chegou com a nota na mão, lance no estoque e só então guarde a nota na pasta da frente.</p><div class="kpis" id="rc-kpis"></div>
+ <div class="card"><h2>📦 Chegou mercadoria</h2><button class="big" id="rc-foto" style="background:#0b6e4f;margin:6px 0 10px">📷 Só tirar foto da nota e da mercadoria<small style="display:block;font-size:15px;font-weight:normal">o sistema lê a nota e mostra o que entendeu; você confere e toca em ✔ para lançar no estoque</small></button><p class="muted">Toda nota de fornecedor passa primeiro por aqui (e, no papel, pela pasta RECEPÇÃO). Confira o que chegou com a nota na mão, lance no estoque e só então guarde a nota na pasta da frente.</p><div class="kpis" id="rc-kpis"></div>
   <button class="big" id="rc-nova">+ Nova recepção (digitar a nota)</button>
   <label>Ou abra o arquivo XML da nota (o fornecedor manda por e-mail ou WhatsApp)</label><input type="file" id="rc-xml" accept=".xml,text/xml">
   <label>Ou uma planilha CSV da nota (por exemplo, a foto da nota lida no Claude; modelo na pasta modelos)</label><input type="file" id="rc-csv" accept=".csv,text/csv"><datalist id="lista-forn"></datalist></div>
@@ -454,7 +454,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.26 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.26.1 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
