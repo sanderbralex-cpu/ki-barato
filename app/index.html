@@ -122,7 +122,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <button class="acao" data-ia="catalogo" style="background:#2e7d32"><span class="ic">🔗</span><span>Mandar o catálogo<small>link do pedido e portfólio em PDF para o cliente</small></span></button>
   <button class="acao" data-ia="vitrine" style="background:#ad1457"><span class="ic">📸</span><span>Mostrar nas redes<small>texto pronto para Instagram e TikTok</small></span></button>
   <button class="acao" data-ia="ajuda" style="background:#37474f"><span class="ic">🆘</span><span>Pedir ajuda ao Alex<small>e mandar o resumo do dia</small></span></button>
- </div><h3 style="margin-top:18px">Outras telas</h3><div class="acoes outras"><button class="acao" data-ia="ajustes" style="background:#455a64"><span class="ic">⚙️</span><span>Ajustes da loja<small>chave Pix, MEIs, endereço, crediário</small></span></button><button class="acao" data-ia="estoque" style="background:#5d4037"><span class="ic">📦</span><span>Estoque<small>o que tem na prateleira</small></span></button><button class="acao" data-ia="mes" style="background:#1565c0"><span class="ic">📊</span><span>Resumo do mês<small>vendas, gastos e limite do MEI</small></span></button><button class="acao" data-ia="graficos" style="background:#00695c"><span class="ic">📈</span><span>Gráficos<small>vendas e margem</small></span></button><button class="acao" data-ia="fornecedores" style="background:#455a64"><span class="ic">🚚</span><span>Fornecedores<small>de quem a loja compra</small></span></button></div></div>
+ </div><h3 style="margin-top:18px">Outras telas</h3><div class="acoes outras"><button class="acao" data-bal="1" style="background:#00695c"><span class="ic">🗓️</span><span>Balanço da semana<small>resumo curto, sugestões e mandar no WhatsApp</small></span></button><button class="acao" data-ia="ajustes" style="background:#455a64"><span class="ic">⚙️</span><span>Ajustes da loja<small>chave Pix, MEIs, endereço, crediário</small></span></button><button class="acao" data-ia="estoque" style="background:#5d4037"><span class="ic">📦</span><span>Estoque<small>o que tem na prateleira</small></span></button><button class="acao" data-ia="mes" style="background:#1565c0"><span class="ic">📊</span><span>Resumo do mês<small>vendas, gastos e limite do MEI</small></span></button><button class="acao" data-ia="graficos" style="background:#00695c"><span class="ic">📈</span><span>Gráficos<small>vendas e margem</small></span></button><button class="acao" data-ia="fornecedores" style="background:#455a64"><span class="ic">🚚</span><span>Fornecedores<small>de quem a loja compra</small></span></button></div></div>
  <div class="card"><h2>Avisos de hoje</h2><div id="i-avisos"></div></div>
  <div class="card"><h2>Os balcões da loja</h2><p class="muted">Toque num balcão para ver o que ele vendeu, o que tem na prateleira e os papéis dele. O dinheiro da gaveta é um só, da loja inteira.</p><div class="tiles" id="i-balcoes"></div></div>
  <div class="card"><h3>Loja inteira hoje</h3><div class="kpis" id="i-total"></div></div>
@@ -457,7 +457,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.29 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.30 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1043,7 +1043,8 @@ function renderInicio(h){
  if(chg.length)av.push(`<button class="aviso" data-ir="pedidos">📦 ${chg.length} encomenda(s) chegaram e esperam o cliente</button>`);
  if(atr.length)av.push(`<button class="aviso al" data-ir="pedidos">📦 ${atr.length} reserva(s)/encomenda(s) passaram da previsão</button>`);
  if(!nuvemEmDia()&&(!D.ultBackup||Date.now()-D.ultBackup>7*864e5))av.push(`<button class="aviso" data-ir="config">💾 Fazer a cópia (backup) da semana</button>`);
- $("#i-avisos").innerHTML=av.join("")||'<div class="aviso ok">Tudo em dia por aqui. Boas vendas!</div>';
+ {const dw=new Date().getDay(),fb=fimSemanaBal(h);if([6,0,1].includes(dw)&&D.cfg.balVisto!==fb)av.unshift(`<button class="aviso" data-bal="1">📊 Balanço da semana pronto: veja e mande para o seu WhatsApp</button>`)}
+ $("#i-avisos").innerHTML=av.join("")||'<div class="aviso ok">Tudo em dia por aqui. Boas vendas!</div>';document.querySelectorAll("[data-bal]").forEach(b=>b.onclick=()=>balancoTela());
  const fr=[...new Set(D.cfg.frentes.concat(D.prods.map(p=>p.frente||"Loja geral")))].filter(Boolean);
  $("#i-balcoes").innerHTML=fr.map(n=>{const i=frInfo(n),d=frenteDados(n,h);const b=[];if(d.baixo.length)b.push(`${d.baixo.length} acabando`);if(d.venc.length)b.push(`${d.venc.length} vencendo`);if(d.docsV.length)b.push(`${d.docsV.length} doc. vencendo`);if(d.res.length)b.push(`${d.res.length} reserva/encomenda`);else if(d.reserv.length)b.push(`${d.reserv.length} reservado(s)`);if(d.orcs.length)b.push(`${d.orcs.length} orçamento(s)`);
   return `<button class="tile" style="background:${i.cor}" data-fr="${esc(n)}"><span class="ic">${i.ic}</span><b>${esc(n)}</b><span class="lin">Hoje: ${brl(sv(d.hojeV))} (${d.hojeV.length})</span><span class="lin">Mês: ${brl(sv(d.mesV))}</span><span class="lin">Estoque: ${d.ps.length} produtos · ${brl(d.valEst)}</span><span class="bd">${b.map(x=>`<span>${x}</span>`).join("")}</span></button>`}).join("");
@@ -1520,6 +1521,50 @@ IMP.venda=(rows)=>{let n=0;rows.forEach(r=>{const ch=String(r.chave||"").trim(),
  if(ps.length){v.entrada=r2(ent);v.entForma=ef==="pix"?"pix":ef==="cartao"||ef==="cartão"?"cartao":"dinheiro";v.totalPrazo=r2(ent+ps.reduce((a,x)=>a+x.valor,0));
   ps.forEach((x,i)=>D.parcelas.push({id:id(),venda:vid,cli:v.cli,n:i+1,de:ps.length,venc:x.venc,valor:r2(x.valor),pago:null,valorPago:0}))}
  D.vendas.push(v);n++});if(n){save();render()}};
+/* v1.30 (Alex, 26/12): BALANÇO DA SEMANA — resumo curto de sábado a sábado, com sugestões e diálogo. Abre no app; 1 toque leva ao WhatsApp; "Responder" vai para Falar com o sistema. Fica guardado em Nossa conversa. */
+function fimSemanaBal(h){h=h||hoje();const [y,m,d]=h.split("-").map(Number);const dw=new Date(y,m-1,d).getDay();return addDias(h,-((dw+1)%7))}
+function balancoSemana(fim){fim=fim||fimSemanaBal();const ini=addDias(fim,-6),dentro=x=>x&&x.data>=ini&&x.data<=fim,sv=a=>a.reduce((x,v)=>x+Number(v.valor||0),0);
+ const vAll=(D.vendas||[]).filter(dentro),rec=vAll.filter(v=>v.recebimento||/^Sinal /.test(v.prod||"")),ven=vAll.filter(v=>!rec.includes(v));
+ const porMei={};ven.forEach(v=>{const k=v.mei||"mei1";porMei[k]=(porMei[k]||0)+Number(v.valor||0)});
+ const porFr={};ven.forEach(v=>{const k=v.frente||"Loja geral";porFr[k]=(porFr[k]||0)+Number(v.valor||0)});
+ const porProd={};ven.forEach(v=>{const k=v.prod||"?";porProd[k]=(porProd[k]||0)+(Number(v.qt)||1)});
+ const top=Object.entries(porProd).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const dias=[];for(let i=0;i<7;i++)dias.push(addDias(ini,i));const NOMES=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],dwk=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).getDay()};
+ const porDia=dias.map(d=>({d,t:sv(ven.filter(v=>v.data===d)),n:vAll.filter(v=>v.data===d).length}));const melhor=porDia.slice().sort((a,b)=>b.t-a.t)[0];
+ const semReg=porDia.filter(x=>!x.n&&dwk(x.d)!==0&&x.d<=hoje());
+ const sai=(D.saidas||[]).filter(dentro),comp=(D.compras||[]).filter(dentro);
+ const h=hoje(),abertas=(D.parcelas||[]).filter(p=>!p.pago),falta=p=>Number(p.valor||0)-Number(p.valorPago||0);
+ const atr=abertas.filter(p=>p.venc<h),prox=abertas.filter(p=>p.venc>=h&&p.venc<=addDias(h,7));
+ const guard=(D.reservas||[]).filter(r=>r.status==="aberta"&&r.guardado),guardFalta=guard.reduce((a,r)=>a+Math.max(0,Number(r.total||0)-Number(r.pago||0)),0);
+ const L=[`📊 Balanço da semana · ${fdata(ini).slice(0,5)} a ${fdata(fim).slice(0,5)}`,""];
+ L.push(ven.length?`🛒 Vendas: ${brl(sv(ven))} em ${ven.length} venda(s)`:"🛒 Nenhuma venda registrada no app nesta semana");
+ const meis=Object.entries(porMei);if(meis.length>1||(meis.length&&D.cfg.mei2))L.push("   "+meis.map(([k,t])=>`${meiNome(k)}: ${brl(t)}`).join(" · "));
+ const frs=Object.entries(porFr).sort((a,b)=>b[1]-a[1]).slice(0,3);if(frs.length)L.push("   Frentes: "+frs.map(([k,t])=>`${k} ${brl(t)}`).join(" · "));
+ if(top.length)L.push("⭐ Mais saíram: "+top.map(([k,q])=>`${k} (${q})`).join(", "));
+ if(melhor&&melhor.t>0)L.push(`📅 Melhor dia: ${NOMES[dwk(melhor.d)]} (${brl(melhor.t)})`);
+ if(rec.length)L.push(`💵 Recebido de crediário e reservas: ${brl(sv(rec))}`);
+ if(sai.length)L.push(`💸 Saiu dinheiro: ${brl(sv(sai))} (${sai.length} lançamento(s))`);
+ if(comp.length)L.push(`📦 Chegou mercadoria: ${comp.length} item(ns), ${brl(sv(comp))}`);
+ if(abertas.length)L.push(`📒 Crediário: ${atr.length?`${atr.length} parcela(s) atrasada(s) (${brl(atr.reduce((a,p)=>a+falta(p),0))})`:"nada atrasado"}${prox.length?` · ${prox.length} vence(m) nos próximos 7 dias`:""}`);
+ if(guard.length)L.push(`🔒 Vendas guardadas: ${guard.length}, faltam ${brl(guardFalta)} para quitar`);
+ const S=[];
+ if(atr.length)S.push("Mandar o lembrete das parcelas atrasadas: 📒 Recebi uma parcela → 📲 Lembrar (vai com o Pix).");
+ const baixo=top.map(([k])=>D.prods.find(p=>p.nome===k)).filter(p=>p&&Number(p.qt)<=2);if(baixo.length)S.push(`Repor ${baixo.map(p=>p.nome).join(", ")}: saiu bem e está acabando.`);
+ const abaixo=[...new Set(ven.filter(v=>{const p=D.prods.find(x=>x.nome===v.prod);return p&&Number(p.custo)>0&&Number(v.valor)/(Number(v.qt)||1)<Number(p.custo)}).map(v=>v.prod))];if(abaixo.length)S.push(`Rever o preço de ${abaixo.slice(0,3).join(", ")}: vendeu abaixo do custo.`);
+ const semPreco=(D.prods||[]).filter(p=>!p.retirado&&!(Number(p.preco)>0)).length;if(semPreco)S.push(`${semPreco} produto(s) ainda sem preço: responder a "Uma perguntinha de hoje" ajuda o sistema a completar.`);
+ if(semReg.length)S.push(`${semReg.length} dia(s) sem nada no app (${semReg.map(x=>NOMES[dwk(x.d)]).join(", ")}). Se vendeu no caderno, tire foto da página em 📷 Foto de um papel.`);
+ if(!S.length)S.push("Semana bem registrada. Continue assim!");
+ L.push("","💡 Sugestões:",...S.slice(0,3).map((s,i)=>`${i+1}. ${s}`),"","💬 Quer mudar alguma coisa na loja ou no jeito do sistema? Toque em Responder ao balanço e fale (áudio ou texto).");
+ return {ini,fim,txt:L.join("\n")}}
+function balancoTela(fim){const b=balancoSemana(fim);D.cfg.balVisto=b.fim;const chave="bal-"+b.fim;D.recados=D.recados||[];const ex=D.recados.find(r=>r.chave===chave);if(ex)ex.msg=b.txt;else D.recados.push({id:id(),chave,data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:b.txt,lido:hoje()});save();
+ const zap=String(D.cfg.fone||"").replace(/\D/g,""),num=zap?(zap.length<=11?"55"+zap:zap):"";let ov=$("#lb-ov");if(!ov){ov=document.createElement("div");ov.id="lb-ov";ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;overflow:auto;padding:12px";document.body.appendChild(ov)}
+ ov.innerHTML=`<div class="card" style="max-width:560px;margin:0 auto;border:3px solid var(--a)"><h3>📊 Balanço da semana</h3><textarea id="bl-txt" rows="16" style="width:100%;font-size:16px;font-family:inherit;line-height:1.35;box-sizing:border-box">${esc(b.txt)}</textarea>
+ <button class="big" id="bl-zap" style="background:#25d366;color:#fff">📲 Mandar para o meu WhatsApp</button><button class="big" id="bl-resp" style="background:#4a148c;color:#fff">💬 Responder ao balanço</button>
+ <div class="row"><button class="big sec" id="bl-ant">⬅️ Semana anterior</button><button class="big sec" id="bl-fechar">Fechar</button></div><p class="muted">O balanço fica guardado em 🎙️ Falar com o sistema → Nossa conversa.</p></div>`;ov.style.display="";
+ $("#bl-fechar").onclick=()=>{ov.style.display="none";render()};
+ $("#bl-ant").onclick=()=>balancoTela(addDias(b.fim,-7));
+ $("#bl-zap").onclick=()=>{const t=$("#bl-txt").value;window.open((num?"https://wa.me/"+num:"https://wa.me/")+"?text="+encodeURIComponent(t),"_blank")};
+ $("#bl-resp").onclick=()=>{ov.style.display="none";focar("falar");const f=$("#fa-txt");if(f){f.value=`Sobre o balanço da semana (${fdata(b.ini).slice(0,5)} a ${fdata(b.fim).slice(0,5)}): `;f.focus()}}}
 /* v1.20: PERGUNTA DO DIA (Alex, 22/12): uma lacuna por dia, com calma; nunca acumula */
 function lacunas(){const L=[],ok=p=>!(D.cfg.pdiaPula||{})[p.id]||((D.cfg.pdiaPula||{})[p.id]<hoje());
  const ps=(D.prods||[]).filter(p=>ok(p)&&!p.retirado&&vencStatus(p)!=="vencido"),tat=p=>/tatua/i.test(p.frente||"")?0:1;
