@@ -457,7 +457,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.27 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.28 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1485,6 +1485,22 @@ function renderFalas(){
  document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas();toast("Guardado. Para ler de novo: 🎙️ Falar com o sistema → Nossa conversa.")})}
 $("#fa-mais").onclick=()=>{FA_N+=15;renderFalas()};
 IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();const fo=String(r.foto||"").trim();if(fo)(D.fotosEnv||[]).forEach(f=>{if(f.arquivo===fo||(fo.startsWith(f.data)&&fo.includes(String(f.hora||"").replace(":","h"))))f.lida=/n[aã]o/i.test(r.situacao||"")?"nao":"ok"});if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
+/* v1.28: LOTE "venda" (Alex, 26/12). Uma venda combinada que chegou pelo Falar com o sistema (áudio/foto) entra pronta:
+   cliente (com CPF e endereço para recibo/nota), venda no crediário com entrada e parcelas nas datas e valores combinados, caso a caso.
+   Colunas: chave;data;cliente;cpf;endereco;zap;produto;frente;qt;valor;mei;entrada;entrada_forma;parcelas;obs
+   parcelas = "AAAA-MM-DD=valor|AAAA-MM-DD=valor". Sem parcelas = venda à vista (forma em entrada_forma). Não duplica (chave). */
+IMP.venda=(rows)=>{let n=0;rows.forEach(r=>{const ch=String(r.chave||"").trim(),prod=String(r.produto||"").trim(),val=numBR(r.valor);if(!ch||!prod||!(val>0))return;if(D.vendas.some(v=>v.loteChave===ch))return;
+ const data=toISO(r.data)||hoje(),qt=Math.max(1,numBR(r.qt)||1),fr=String(r.frente||"").trim()||"Loja geral",mR=String(r.mei||"").trim().toLowerCase(),mei=(mR==="2"||mR==="mei2")?"mei2":(mR==="1"||mR==="mei1")?"mei1":"";
+ let p=D.prods.find(x=>x.nome.toLowerCase()===prod.toLowerCase());if(!p){p={id:id(),nome:prod,cat:"",frente:fr,custo:0,preco:r2(val/qt),qt:qt,entradas:[]};D.prods.push(p);if(!D.cfg.frentes.includes(fr))D.cfg.frentes.push(fr)}
+ const ps=String(r.parcelas||"").split("|").map(x=>x.split("=")).filter(x=>toISO(x[0])&&numBR(x[1])>0).map(x=>({venc:toISO(x[0]),valor:numBR(x[1])}));
+ const ent=numBR(r.entrada)||0,ef=String(r.entrada_forma||"dinheiro").trim().toLowerCase(),vid=id();
+ const v={id:vid,data,hora:"",prod:p.nome,qt,valor:r2(val),forma:ps.length?"crediario":ef,maq:null,mei:mei||p.mei||"mei1",frente:p.frente||fr,obs:String(r.obs||"").trim(),loteChave:ch,custo:(Number(p.custo)||0)*qt};
+ p.qt=(Number(p.qt)||0)-qt;
+ const nome=String(r.cliente||"").trim();if(nome){const cpf=String(r.cpf||"").replace(/\D/g,"");let c=D.clientes.find(c=>(cpf&&String(c.cpf||"").replace(/\D/g,"")===cpf)||c.nome.toLowerCase()===nome.toLowerCase());
+  if(!c){c={id:id(),nome,zap:"",end:"",ref:"",lim:0,tipo:"",obs:"",cpf:""};D.clientes.push(c)}if(cpf)c.cpf=r.cpf.trim();if(r.endereco)c.end=r.endereco.trim();if(r.zap)c.zap=r.zap.trim();v.cli=c.id;v.cliNome=c.nome}
+ if(ps.length){v.entrada=r2(ent);v.entForma=ef==="pix"?"pix":ef==="cartao"||ef==="cartão"?"cartao":"dinheiro";v.totalPrazo=r2(ent+ps.reduce((a,x)=>a+x.valor,0));
+  ps.forEach((x,i)=>D.parcelas.push({id:id(),venda:vid,cli:v.cli,n:i+1,de:ps.length,venc:x.venc,valor:r2(x.valor),pago:null,valorPago:0}))}
+ D.vendas.push(v);n++});if(n){save();render()}};
 /* v1.20: PERGUNTA DO DIA (Alex, 22/12): uma lacuna por dia, com calma; nunca acumula */
 function lacunas(){const L=[],ok=p=>!(D.cfg.pdiaPula||{})[p.id]||((D.cfg.pdiaPula||{})[p.id]<hoje());
  const ps=(D.prods||[]).filter(p=>ok(p)&&!p.retirado&&vencStatus(p)!=="vencido"),tat=p=>/tatua/i.test(p.frente||"")?0:1;
