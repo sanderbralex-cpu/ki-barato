@@ -76,7 +76,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 .docview{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;overflow:auto;padding:16px;display:none}.docview.on{display:block}
 .papel{background:#fff;max-width:560px;margin:0 auto 10px;padding:18px;font-family:"Courier New",monospace;font-size:15px;color:#000;border-radius:6px}
 .papel h3{text-align:center;margin:6px 0}.papel table{font-size:14px}.papel th{background:#eee}.papel .ass{margin-top:40px;border-top:1px solid #000;text-align:center;padding-top:4px}
-.docbtns{max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:6px}.docbtns .big{flex:1 1 160px;margin-top:0}
+.docbtns{max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:6px}.docbtns .big{flex:1 1 160px;margin-top:0}#doc-drv:empty{display:none}
 @media print{body.imp{background:#fff!important}body.imp header,body.imp nav,body.imp main,body.imp .docbtns{display:none!important}body.imp .docview{position:static;background:#fff;padding:0;display:block!important}body.imp .papel{max-width:none}}
 </style>
 </head>
@@ -457,12 +457,12 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.30 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.31 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
 <div class="msg" id="msg"></div>
-<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button></div></div>
+<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button><p id="doc-drv" style="flex:1 1 100%;text-align:center;margin:4px 0;background:#fff;color:#1b3a2a;border-radius:10px;padding:6px 8px;font-size:15px"></p></div></div>
 
 <script>
 "use strict";
@@ -748,7 +748,7 @@ const valForma=(v,fs)=>v.partes?v.partes.filter(p=>fs.includes(p.forma)).reduce(
 const grupoDe=v=>v.pedido&&!v.recebimento?D.vendas.filter(x=>x.pedido===v.pedido&&!x.recebimento):[v];
 /* janela de documento (imprimir / WhatsApp) */
 let DOC={txt:"",zap:""};
-function mostrarDoc(html,txt,zap){$("#doc-papel").innerHTML=html;DOC={txt,zap:(zap||"").replace(/\D/g,"")};$("#doc-zap").textContent=DOC.zap?"📲 Mandar no WhatsApp":"📋 Copiar o texto";$("#doc").classList.add("on");window.scrollTo(0,0)}
+function mostrarDoc(html,txt,zap){$("#doc-papel").innerHTML=html;$("#doc-drv").textContent="";DOC={txt,zap:(zap||"").replace(/\D/g,"")};$("#doc-zap").textContent=DOC.zap?"📲 Mandar no WhatsApp":"📋 Copiar o texto";$("#doc").classList.add("on");window.scrollTo(0,0)}
 $("#doc-fechar").onclick=()=>$("#doc").classList.remove("on");
 $("#doc-imp").onclick=()=>{document.body.classList.add("imp");const tira=()=>document.body.classList.remove("imp");window.addEventListener("afterprint",tira,{once:true});setTimeout(tira,120000);window.print()};
 window.addEventListener("beforeprint",()=>{if(getComputedStyle($("#doc")).display!=="none")document.body.classList.add("imp")});
@@ -757,8 +757,8 @@ $("#doc-zap").onclick=()=>{const t=DOC.txt;const cp=()=>navigator.clipboard?navi
 const cabDoc=(mei,titulo,num)=>`${D.cfg.logoRecibo?`<div style="text-align:center"><img src="${D.cfg.logoRecibo}" alt="${esc(D.cfg.loja||"")}" style="width:100%;max-width:300px;filter:grayscale(1)"></div>`:`<h3>${esc(D.cfg.loja||"Ki-Barato")}</h3>`}<div style="text-align:center">${esc(meiNome(mei))}${cnpjDe(mei)?" · CNPJ "+esc(cnpjDe(mei)):""}${D.cfg.fone?"<br>Tel./WhatsApp "+esc(D.cfg.fone):""}${D.cfg.endereco?"<br>"+esc(D.cfg.endereco):""}</div><hr><h3>${titulo}${num?" Nº "+esc(num):""}</h3>`;
 const tabItens=its=>`<table><tr><th>Qtde</th><th>Produto</th><th class="num">Valor</th></tr>${its.map(i=>`<tr><td>${i.qt}</td><td>${esc(i.prod)}</td><td class="num">${brl(i.valor)}</td></tr>`).join("")}</table>`;
 /* RECIBO */
-function abrirRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return toast("Registro não encontrado");const g=grupoDe(v);if(g.some(x=>!x.recibo)){g.forEach(x=>x.recibo=x.recibo||hoje());save()}
- if(!v.recibo){const n=D.seqRec=D.seqRec||1;D.seqRec++;g.forEach(x=>x.recibo=n);save()}
+function montarRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v){toast("Registro não encontrado");return null}const g=grupoDe(v);const nOk=g.map(x=>x.recibo).find(r=>typeof r==="number");
+ if(nOk==null){const n=D.seqRec=D.seqRec||1;D.seqRec++;g.forEach(x=>x.recibo=n);save()}else if(g.some(x=>x.recibo!==nOk)){g.forEach(x=>x.recibo=nOk);save()}
  const num=String(v.recibo).padStart(5,"0"),cl=cliDe(v),tot=g.reduce((a,x)=>a+Number(x.valor||0),0),antes=g.reduce((a,x)=>a+Number(x.pagoAntes||0),0),agora=r2(tot-antes);
  const quem=cl.nome?`<b>${esc(cl.nome)}</b>`:"______________________________";
  let corpo="",txt=`RECIBO Nº ${num} — ${D.cfg.loja||"Ki-Barato"}\n`;
@@ -773,7 +773,35 @@ function abrirRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return toas
    (ps.length?`<p>Crediário${ent?": entrada de "+brl(ent)+" e":":"} ${ps.length} parcela(s):</p><table><tr><th>Parc.</th><th>Vence</th><th class="num">Valor</th></tr>${ps.map(p=>`<tr><td>${p.n}/${p.de}</td><td>${fdata(p.venc)}</td><td class="num">${brl(p.valor)}</td></tr>`).join("")}</table>`:"");
   txt+=its.map(i=>`• ${i.qt} × ${i.prod} — ${brl(i.valor)}`).join("\n")+`\nTotal: ${brl(tot)} · ${formaGrupo(g)}${antes?"\nSinal já pago: "+brl(antes)+" · pago agora: "+brl(agora):""}`+(ps.length?"\nParcelas: "+ps.map(p=>`${p.n}/${p.de} ${fdata(p.venc)} ${brl(p.valor)}`).join("; "):"")}
  const html=cabDoc(v.mei,"RECIBO",num)+corpo+`<p>${esc(D.cfg.cidade||"")}${D.cfg.cidade?", ":""}${fdata(v.data)}${v.hora?" às "+esc(v.hora):""}</p><div class="ass">${esc(meiNome(v.mei))}</div><p class="muted" style="text-align:center">Este recibo não substitui a nota fiscal.</p>`;
- mostrarDoc(html,txt+`\n${fdata(v.data)} · ${meiNome(v.mei)}`,cl.zap)}
+ return {html,txt:txt+`\n${fdata(v.data)} · ${meiNome(v.mei)}`,zap:cl.zap,v,num,valor:(v.sinal||v.recebimento)?Number(v.valor||0):tot,cliente:cl.nome||""}}
+function abrirRecibo(vid){const R=montarRecibo(vid);if(!R)return;mostrarDoc(R.html,R.txt,R.zap);guardarRecibo(R,true)}
+/* v1.31: TODO RECIBO VAI PARA O DRIVE (pasta Ki-Barato informações → Recibos → AAAA-MM, em PDF, e aba recibos da planilha).
+   Fica numa fila no aparelho e sobe quando houver internet; o mesmo recibo não sobe duas vezes. */
+const KREC="kibarato_recibos_fila";
+const filaRec=()=>{try{return JSON.parse(localStorage.getItem(KREC)||"[]")}catch(e){return []}};
+const salvaFilaRec=f=>{try{localStorage.setItem(KREC,JSON.stringify(f))}catch(e){toast("Aparelho sem espaço para a fila de recibos")}};
+const hashTxt=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function pacoteRecibo(R){const v=R.v,corpo=R.html.replace(/<img[^>]*>/g,"<h3>"+esc(D.cfg.loja||"Ki-Barato")+"</h3>");
+ const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:12pt;max-width:520px;margin:20px auto}h3{text-align:center;margin:6px 0}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #999;padding:4px;text-align:left}.num{text-align:right}.ass{margin-top:40px;border-top:1px solid #000;text-align:center;padding-top:4px}.muted{color:#555;font-size:10pt}</style></head><body>${corpo}</body></html>`;
+ return {num:R.num,data:v.data,hora:v.hora||"",tipo:v.sinal?"sinal":v.recebimento?"parcela":"venda",cliente:R.cliente,mei:meiNome(v.mei),valor:r2(R.valor),html:doc,h:hashTxt(doc)}}
+function stRec(t){const e=$("#doc-drv");if(e&&$("#doc").classList.contains("on"))e.textContent=t}
+function guardarRecibo(R,mostrar){const p=pacoteRecibo(R),env=D.cfg.recEnv||{};
+ if(env[p.num]===p.h){if(mostrar)stRec("☁️ Este recibo já está guardado no Drive.");return}
+ const f=filaRec().filter(x=>x.num!==p.num);f.push(p);salvaFilaRec(f);if(mostrar)enviarRecibos(true)}
+async function enviarRecibos(mostrar){const url=(D.cfg.nuvemUrl||"").trim(),f=filaRec();if(!f.length)return;
+ if(!url){if(mostrar)stRec("📦 Recibo guardado no aparelho. A planilha da loja ainda não está ligada: avise o Alex.");return}
+ if(!navigator.onLine){if(mostrar)stRec("📦 Recibo guardado no aparelho: vai para o Drive quando a internet voltar.");return}
+ if(enviarRecibos.ocupado)return;enviarRecibos.ocupado=true;if(mostrar)stRec("⏳ Guardando o recibo no Drive…");let n=0,aviso="";
+ try{for(const p of f){const r=await (await fetch(url,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"recibo",aparelho:D.cfg.aparelho||"",recibo:p})})).json();
+   if(r.ok&&r.recibo_ok){(D.cfg.recEnv=D.cfg.recEnv||{})[p.num]=p.h;salvaFilaRec(filaRec().filter(x=>!(x.num===p.num&&x.h===p.h)));localStorage.setItem(KEY,JSON.stringify(D));n++}
+   else{aviso=r.ok?"A planilha da nuvem precisa da versão nova do script (avise o Alex). O recibo fica guardado no aparelho.":"Não guardou ("+(r.erro||"erro")+"). Tenta de novo depois.";break}}}
+ catch(e){aviso="Sem conexão com a planilha agora. O recibo fica guardado e sobe depois."}
+ finally{enviarRecibos.ocupado=false}
+ D.cfg.recAviso=aviso;if(mostrar)stRec(aviso?"📦 "+aviso:"✅ Recibo guardado no Drive, na pasta Recibos.")}
+/* recibos feitos antes da versão 1.31 também vão para o Drive, uma vez só */
+function recibosAntigos(){if(D.cfg.recAntigos)return;const vis={};
+ D.vendas.forEach(v=>{const dt=typeof v.recibo==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.recibo);if(!(typeof v.recibo==="number"||dt))return;const k=dt?"g"+(v.pedido||v.id):v.recibo;if(vis[k])return;vis[k]=1;try{const R=montarRecibo(v.id);if(R)guardarRecibo(R,false)}catch(e){}});
+ D.cfg.recAntigos=1;localStorage.setItem(KEY,JSON.stringify(D))}
 /* PRÉ-NOTA (para copiar no app Nota Fiscal Fácil) */
 function abrirPreNota(vid){const v=D.vendas.find(x=>x.id===vid);if(!v)return;const g=grupoDe(v),cl=cliDe(v),tot=g.reduce((a,x)=>a+Number(x.valor||0),0);
  const doc=(cl.cpf||"").replace(/\D/g,""),pj=doc.length===14;
@@ -1412,7 +1440,7 @@ async function sincronizar(manual){const url=(D.cfg.nuvemUrl||"").trim();if(!url
   if(ok.length){localStorage.setItem(KEY,JSON.stringify(D));r=await post({acao:"enviar",aparelho:D.cfg.aparelho,aplicados:ok,dados:tabelasNuvem()});render()}
   D.cfg.nuvemUlt=Date.now();st((r.aviso==="outro_aparelho"?"☁️ Só recebendo (outro aparelho é o principal) · ":"☁️ Sincronizado em ")+new Date().toLocaleString("pt-BR")+(ok.length?` · ${ok.length} lote(s) recebido(s) da planilha`:""));render();if(manual)toast("Planilha da loja em dia ✔")}
  catch(e){st("⚠ Não sincronizou ("+(e.message||e)+"). Tenta de novo sozinho.");if(manual)toast("Não consegui falar com a planilha")}
- finally{NV.ocupado=false;enviarFotos(false)}}
+ finally{NV.ocupado=false;enviarFotos(false);enviarRecibos(false)}}
 window.agendarNuvem=()=>{if(!D.cfg.nuvemUrl)return;clearTimeout(NV.t);NV.t=setTimeout(()=>sincronizar(false),20000)};
 window.addEventListener("online",()=>sincronizar(false));setInterval(()=>sincronizar(false),5*60000);setTimeout(()=>sincronizar(false),3000);
 $("#nv-agora").onclick=()=>{D.cfg.nuvemUrl=$("#nv-url").value.trim();D.cfg.nuvemChave=$("#nv-chave").value.trim();localStorage.setItem(KEY,JSON.stringify(D));sincronizar(true)};
@@ -1630,6 +1658,7 @@ function pedidoCompartilhado(){try{const q=new URLSearchParams(location.search);
  const tel=(t.match(/(?:whats(?:app)?|tel|fone|celular)\D{0,6}(\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4})/i)||[])[1];if(tel&&!$("#w-zap").value)$("#w-zap").value=tel;
  $("#w-ler").click();$("#w-card").scrollIntoView({behavior:"smooth"});toast("Pedido recebido do WhatsApp. Confira e toque em Separar e cobrar.")}catch(e){console.error(e)}}
 pedidoCompartilhado();
+try{recibosAntigos();setTimeout(()=>enviarRecibos(false),8000)}catch(e){console.error(e)}
 
 /* v1.26: PRODUTO NOVO VENDIDO (Alex, 24/12). Item vendido por "Item que não está no app" ou "fora do cadastro" vira convite para guardar no cadastro. */
 function prodsDeFora(){const ign=(D.cfg.foraIgnorados||[]).map(x=>x.toLowerCase()),tem=new Set(D.prods.map(p=>p.nome.trim().toLowerCase())),lim=addDias(hoje(),-60),m={};
