@@ -153,6 +153,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <h2>🧺 Venda do cliente</h2>
   <p class="muted" style="font-size:17px">Igual ao caderno: vá tocando nos produtos que o cliente leva. No fim, escolha como pagou.</p>
   <input id="sc-busca" autocomplete="off" placeholder="🔎 Digite o código ou o nome (ex.: 03RL, 15RM, pomada)" style="font-size:20px">
+  <button class="big sec" id="sc-scan" type="button" style="margin-top:8px">📷 Ler código de barras</button>
   <div class="opts" id="sc-frentes" style="margin-top:8px"></div>
   <div class="sc-res" id="sc-res"></div>
   <div id="sc-lista"></div>
@@ -457,12 +458,12 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.32 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.33 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
 <div class="msg" id="msg"></div>
-<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button><p id="doc-drv" style="flex:1 1 100%;text-align:center;margin:4px 0;background:#fff;color:#1b3a2a;border-radius:10px;padding:6px 8px;font-size:15px"></p></div></div>
+<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button><button class="big sec" id="doc-cli" type="button" style="display:none">👤 Dados do cliente</button><div id="doc-cliform" style="display:none;flex:1 1 100%;background:#fff;border-radius:10px;padding:8px 10px;text-align:left"><label>Nome do cliente</label><input id="dc-nome" autocomplete="off"><label>CPF</label><input id="dc-cpf" inputmode="numeric" autocomplete="off"><label>Endereço</label><input id="dc-end" autocomplete="off"><label>WhatsApp</label><input id="dc-zap" inputmode="tel" autocomplete="off"><button class="big" id="dc-ok" type="button">Salvar no recibo</button></div><p id="doc-drv" style="flex:1 1 100%;text-align:center;margin:4px 0;background:#fff;color:#1b3a2a;border-radius:10px;padding:6px 8px;font-size:15px"></p></div></div>
 
 <script>
 "use strict";
@@ -740,7 +741,8 @@ function extenso(v){v=Math.round((Number(v)||0)*100);const re=Math.floor(v/100),
  const parte=n=>{const mi=Math.floor(n/1e6),mil=Math.floor(n%1e6/1000),r=n%1000;const p=[];if(mi)p.push(a999(mi)+(mi>1?" milhões":" milhão"));if(mil)p.push(mil===1?"mil":a999(mil)+" mil");let s=p.join(" ");if(r)s+=(s?((r<100||r%100===0)?" e ":" "):"")+a999(r);return s};
  const out=[];if(re)out.push(parte(re)+(re===1?" real":(re%1e6===0?" de reais":" reais")));if(ce)out.push(parte(ce)+(ce===1?" centavo":" centavos"));return out.join(" e ")||"zero real"}
 const cnpjDe=k=>k==="mei2"?D.cfg.cnpj2:D.cfg.cnpj1, ieDe=k=>k==="mei2"?D.cfg.ie2:D.cfg.ie1;
-const cliDe=v=>{const c=v.cli?D.clientes.find(x=>x.id===v.cli):null;return {nome:v.cliNome||(c&&c.nome)||"",zap:v.zap||(c&&c.zap)||"",cpf:(c&&c.cpf)||""}};
+const cliDe=v=>{let c=v.cli?D.clientes.find(x=>x.id===v.cli):null;if(!c&&v.cliNome)c=D.clientes.find(x=>x.nome.toLowerCase()===String(v.cliNome).trim().toLowerCase())||null;return {nome:v.cliNome||(c&&c.nome)||"",zap:v.zap||(c&&c.zap)||"",cpf:(c&&c.cpf)||"",end:(c&&c.end)||""}};
+const fmtCpf=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,"$1.$2.$3/$4-$5"):String(t||"")};
 const FORMAS={dinheiro:"Dinheiro",pix:"Pix",debito:"Cartão de débito",credito:"Cartão de crédito",crediario:"Crediário da loja",misto:"Dividido"};
 const formaGrupo=g=>{if(!g.some(x=>x.partes))return FORMAS[g[0].forma]||g[0].forma;const m={};g.forEach(x=>(x.partes||[{forma:x.forma,valor:x.valor}]).forEach(p=>m[p.forma]=(m[p.forma]||0)+Number(p.valor||0)));return Object.entries(m).map(([k,v])=>(FORMAS[k]||k)+" "+brl(v)).join(" + ")};
 const formaTxt=v=>v.partes?v.partes.map(p=>(FORMAS[p.forma]||p.forma)+" "+brl(p.valor)).join(" + "):(FORMAS[v.forma]||v.forma);
@@ -748,7 +750,7 @@ const valForma=(v,fs)=>v.partes?v.partes.filter(p=>fs.includes(p.forma)).reduce(
 const grupoDe=v=>v.pedido&&!v.recebimento?D.vendas.filter(x=>x.pedido===v.pedido&&!x.recebimento):[v];
 /* janela de documento (imprimir / WhatsApp) */
 let DOC={txt:"",zap:""};
-function mostrarDoc(html,txt,zap){$("#doc-papel").innerHTML=html;$("#doc-drv").textContent="";DOC={txt,zap:(zap||"").replace(/\D/g,"")};$("#doc-zap").textContent=DOC.zap?"📲 Mandar no WhatsApp":"📋 Copiar o texto";$("#doc").classList.add("on");window.scrollTo(0,0)}
+function mostrarDoc(html,txt,zap){$("#doc-papel").innerHTML=html;$("#doc-drv").textContent="";$("#doc-cli").style.display="none";$("#doc-cliform").style.display="none";DOC.vid=null;DOC={txt,zap:(zap||"").replace(/\D/g,"")};$("#doc-zap").textContent=DOC.zap?"📲 Mandar no WhatsApp":"📋 Copiar o texto";$("#doc").classList.add("on");window.scrollTo(0,0)}
 $("#doc-fechar").onclick=()=>$("#doc").classList.remove("on");
 $("#doc-imp").onclick=()=>{document.body.classList.add("imp");const tira=()=>document.body.classList.remove("imp");window.addEventListener("afterprint",tira,{once:true});setTimeout(tira,120000);window.print()};
 window.addEventListener("beforeprint",()=>{if(getComputedStyle($("#doc")).display!=="none")document.body.classList.add("imp")});
@@ -760,7 +762,7 @@ const tabItens=its=>`<table><tr><th>Qtde</th><th>Produto</th><th class="num">Val
 function montarRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v){toast("Registro não encontrado");return null}const g=grupoDe(v);const nOk=g.map(x=>x.recibo).find(r=>typeof r==="number");
  if(nOk==null){const n=D.seqRec=D.seqRec||1;D.seqRec++;g.forEach(x=>x.recibo=n);save()}else if(g.some(x=>x.recibo!==nOk)){g.forEach(x=>x.recibo=nOk);save()}
  const num=String(v.recibo).padStart(5,"0"),cl=cliDe(v),tot=g.reduce((a,x)=>a+Number(x.valor||0),0),antes=g.reduce((a,x)=>a+Number(x.pagoAntes||0),0),agora=r2(tot-antes);
- const quem=cl.nome?`<b>${esc(cl.nome)}</b>`:"______________________________";
+ const quem=cl.nome?`<b>${esc(cl.nome)}</b>${cl.cpf?", "+(String(cl.cpf).replace(/\D/g,"").length===14?"CNPJ ":"CPF ")+esc(fmtCpf(cl.cpf)):""}${cl.end?", endereço "+esc(cl.end):""}${(cl.cpf||cl.end)?",":""}`:"______________________________";
  let corpo="",txt=`RECIBO Nº ${num} — ${D.cfg.loja||"Ki-Barato"}\n`;
  if(v.sinal){const r=D.reservas.find(x=>x.id===v.reserva)||{itens:[],total:0,pago:0};const falta=r2(r.total-(r.pago||0));
   corpo=`<p>Recebemos de ${quem} a quantia de <b>${brl(v.valor)}</b> (${extenso(v.valor)}), em ${esc(FORMAS[v.forma]||v.forma)}, como <b>sinal da ${r.tipo==="encomenda"?"encomenda":"reserva"} ${esc(r.num||"")}</b>:</p>${tabItens(r.itens.map(i=>({qt:i.qt,prod:i.prod,valor:i.qt*i.preco})))}<p>Total do pedido: <b>${brl(r.total)}</b><br>Já pago (com este): <b>${brl(r.pago)}</b><br>Falta pagar na entrega: <b>${brl(falta)}</b>${r.prazo?"<br>Previsão: "+fdata(r.prazo):""}</p>`;
@@ -774,7 +776,13 @@ function montarRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v){toast("Re
   txt+=its.map(i=>`• ${i.qt} × ${i.prod} — ${brl(i.valor)}`).join("\n")+`\nTotal: ${brl(tot)} · ${formaGrupo(g)}${antes?"\nSinal já pago: "+brl(antes)+" · pago agora: "+brl(agora):""}`+(ps.length?"\nParcelas: "+ps.map(p=>`${p.n}/${p.de} ${fdata(p.venc)} ${brl(p.valor)}`).join("; "):"")}
  const html=cabDoc(v.mei,"RECIBO",num)+corpo+`<p>${esc(D.cfg.cidade||"")}${D.cfg.cidade?", ":""}${fdata(v.data)}${v.hora?" às "+esc(v.hora):""}</p><div class="ass">${esc(meiNome(v.mei))}</div><p class="muted" style="text-align:center">Este recibo não substitui a nota fiscal.</p>`;
  return {html,txt:txt+`\n${fdata(v.data)} · ${meiNome(v.mei)}`,zap:cl.zap,v,num,valor:(v.sinal||v.recebimento)?Number(v.valor||0):tot,cliente:cl.nome||""}}
-function abrirRecibo(vid){const R=montarRecibo(vid);if(!R)return;mostrarDoc(R.html,R.txt,R.zap);guardarRecibo(R,true)}
+function abrirRecibo(vid){const R=montarRecibo(vid);if(!R)return;mostrarDoc(R.html,R.txt,R.zap);DOC.vid=vid;$("#doc-cli").style.display="";guardarRecibo(R,true)}
+$("#doc-cli").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;const cl=cliDe(v);$("#dc-nome").value=cl.nome;$("#dc-cpf").value=cl.cpf?fmtCpf(cl.cpf):"";$("#dc-end").value=cl.end;$("#dc-zap").value=cl.zap;const f=$("#doc-cliform");f.style.display=f.style.display==="none"?"block":"none";if(f.style.display==="block")$("#dc-nome").focus()};
+$("#dc-ok").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;const nome=$("#dc-nome").value.trim();if(!nome)return toast("Escreva o nome do cliente");
+ const cpf=$("#dc-cpf").value.replace(/\D/g,"");if(cpf&&cpf.length===11&&typeof cpfOk==="function"&&!cpfOk(cpf)&&!confirm("Esse CPF parece ter um número errado. Guardar assim mesmo?"))return;
+ let c=D.clientes.find(x=>x.nome.toLowerCase()===nome.toLowerCase());if(!c){c={id:id(),nome,zap:"",end:"",ref:"",lim:0,tipo:"",obs:"",cpf:""};D.clientes.push(c)}
+ if(cpf)c.cpf=cpf;const en=$("#dc-end").value.trim();if(en)c.end=en;const zp=$("#dc-zap").value.trim();if(zp)c.zap=zp;
+ grupoDe(v).forEach(x=>{x.cli=c.id;x.cliNome=nome});save();toast("Dados do cliente guardados ✔");abrirRecibo(v.id)};
 /* v1.31: TODO RECIBO VAI PARA O DRIVE (pasta Ki-Barato informações → Recibos → AAAA-MM, em PDF, e aba recibos da planilha).
    Fica numa fila no aparelho e sobe quando houver internet; o mesmo recibo não sobe duas vezes. */
 const KREC="kibarato_recibos_fila";
@@ -1139,10 +1147,11 @@ async function abrirScan(alvo){scanAlvo=alvo;
  const loop=async()=>{if(!scanStream)return;try{const r=await det.detect(v);if(r&&r.length&&r[0].rawValue){const c=r[0].rawValue;fecharScan();if(navigator.vibrate)navigator.vibrate(80);codigoLido(c,scanAlvo);return}}catch(e){}setTimeout(loop,250)};loop()}
 function fecharScan(){if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$("#scan").style.display="none"}
 function codigoLido(c,alvo){c=String(c).trim();if(!c)return;const p=prodPorCodigo(c);
+ if(alvo==="cliente"){irPara("vender");if(p){window.scEanPend="";scAdd(p);toast("✔ "+p.nome)}else{window.scEanPend=c;$("#sc-busca").value="";$("#sc-busca").focus();toast("Código ainda não cadastrado. Toque no produto: o app guarda o código nele.")}return}
  if(alvo==="estoque"){$("#e-ean").value=c;if(p){$("#e-nome").value=p.nome;toast("Produto já cadastrado: "+p.nome)}else toast("Código novo. Escreva o nome do produto.");return}
  irPara("vender");if(p){$("#v-prod").value=p.nome;$("#v-qt").value=1;$("#v-prod").dispatchEvent(new Event("change"));eanPend="";toast("✔ "+p.nome)}
  else{eanPend=c;$("#v-prod").value="";$("#v-prod").focus();toast("Código ainda não cadastrado. Escolha o produto pelo nome: o app guarda o código nele.")}}
-$("#v-scan").onclick=()=>abrirScan("venda");$("#e-scan").onclick=()=>abrirScan("estoque");$("#scan-x").onclick=fecharScan;
+$("#v-scan").onclick=()=>abrirScan("venda");$("#sc-scan").onclick=()=>abrirScan("cliente");$("#e-scan").onclick=()=>abrirScan("estoque");$("#scan-x").onclick=fecharScan;
 $("#v-prod").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const x=$("#v-prod").value.trim();if(/^\d{6,14}$/.test(x)){e.preventDefault();codigoLido(x,"venda")}});
 $("#v-prod").addEventListener("change",()=>{const x=$("#v-prod").value.trim();if(/^\d{6,14}$/.test(x))codigoLido(x,"venda")});
 $("#e-ean").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();codigoLido($("#e-ean").value,"estoque")}});
@@ -1456,7 +1465,7 @@ function scBusca(){const q=semAc($("#sc-busca").value);let L=[];
  L=L.filter(p=>Number(p.preco)>0||q.length>=2).slice(0,q.length>=2?12:40);
  $("#sc-res").innerHTML=(!q&&!SCF&&L.length?'<p class="muted" style="grid-column:1/-1;margin:0">Os que mais saem:</p>':'')+L.map(p=>{const n=SC.find(i=>i.pid===p.id);return `<button data-scp="${p.id}" class="${n?"tem":""}">${n?"<b>"+n.qt+" ×</b> ":""}${esc(p.nome)}<small>${Number(p.preco)>0?brl(p.preco):"sem preço"}${vencStatus(p)==="vencido"?" · ⛔":""}</small></button>`}).join("")+(q.length>=2&&!L.length?'<p class="muted" style="grid-column:1/-1">Não achei. Use "Item que não está no app".</p>':"");
  document.querySelectorAll("[data-scp]").forEach(b=>b.onclick=()=>scAdd(D.prods.find(p=>p.id===b.dataset.scp)))}
-function scAdd(p){if(!p)return;if(vencStatus(p)==="vencido"&&!confirm("⛔ "+p.nome+" está VENCIDO. Produto vencido não deve ser vendido.\n\nPôr na venda mesmo assim?"))return;
+function scAdd(p){if(!p)return;if(window.scEanPend){if(!p.ean){p.ean=window.scEanPend;save();toast("Código guardado em "+p.nome)}window.scEanPend=""}if(vencStatus(p)==="vencido"&&!confirm("⛔ "+p.nome+" está VENCIDO. Produto vencido não deve ser vendido.\n\nPôr na venda mesmo assim?"))return;
  const i=SC.find(x=>x.pid===p.id);if(i)i.qt++;else SC.push({pid:p.id,prod:p.nome,qt:1,preco:Number(p.preco)||0,mei:p.mei||""});scDesenha();scBusca()}
 function scDesenha(){$("#sc-lista").innerHTML=SC.map((i,k)=>`<div class="sc-lin"><div class="sc-qt"><button data-scm="${k}">−</button><b>${i.qt}</b><button data-scs="${k}">+</button></div><div>${esc(i.prod)}<br><span class="muted" style="font-size:15px">R$ </span><input data-scv="${k}" type="number" step="0.01" inputmode="decimal" value="${i.preco||""}" placeholder="preço"></div><div class="sub">${brl(i.qt*i.preco)}</div></div>`).join("");
  document.querySelectorAll("[data-scm]").forEach(b=>b.onclick=()=>{const i=SC[b.dataset.scm];i.qt--;if(i.qt<=0)SC.splice(b.dataset.scm,1);scDesenha();scBusca()});
