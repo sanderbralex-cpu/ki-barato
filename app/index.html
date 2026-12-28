@@ -457,7 +457,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.31 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.32 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1454,7 +1454,7 @@ function scBusca(){const q=semAc($("#sc-busca").value);let L=[];
  else if(SCF)L=D.prods.filter(p=>(p.frente||"Loja geral")===SCF);
  else{const lim=addMes(hoje(),-2),cont={};D.vendas.filter(v=>v.data>=lim&&!v.recebimento).forEach(v=>cont[v.prod]=(cont[v.prod]||0)+Number(v.qt||1));L=D.prods.filter(p=>cont[p.nome]).sort((a,b)=>cont[b.nome]-cont[a.nome]).slice(0,8)}
  L=L.filter(p=>Number(p.preco)>0||q.length>=2).slice(0,q.length>=2?12:40);
- $("#sc-res").innerHTML=(!q&&!SCF&&L.length?'<p class="muted" style="grid-column:1/-1;margin:0">Os que mais saem:</p>':'')+L.map(p=>{const n=SC.find(i=>i.pid===p.id);return `<button data-scp="${p.id}" class="${n?"tem":""}">${n?"<b>"+n.qt+" ×</b> ":""}${esc(p.nome)}<small>${Number(p.preco)>0?brl(p.preco):"sem preço"}${vencStatus(p)==="vencido"?" · ⛔ vencido":""}</small></button>`}).join("")+(q.length>=2&&!L.length?'<p class="muted" style="grid-column:1/-1">Não achei. Use "Item que não está no app".</p>':"");
+ $("#sc-res").innerHTML=(!q&&!SCF&&L.length?'<p class="muted" style="grid-column:1/-1;margin:0">Os que mais saem:</p>':'')+L.map(p=>{const n=SC.find(i=>i.pid===p.id);return `<button data-scp="${p.id}" class="${n?"tem":""}">${n?"<b>"+n.qt+" ×</b> ":""}${esc(p.nome)}<small>${Number(p.preco)>0?brl(p.preco):"sem preço"}${vencStatus(p)==="vencido"?" · ⛔":""}</small></button>`}).join("")+(q.length>=2&&!L.length?'<p class="muted" style="grid-column:1/-1">Não achei. Use "Item que não está no app".</p>':"");
  document.querySelectorAll("[data-scp]").forEach(b=>b.onclick=()=>scAdd(D.prods.find(p=>p.id===b.dataset.scp)))}
 function scAdd(p){if(!p)return;if(vencStatus(p)==="vencido"&&!confirm("⛔ "+p.nome+" está VENCIDO. Produto vencido não deve ser vendido.\n\nPôr na venda mesmo assim?"))return;
  const i=SC.find(x=>x.pid===p.id);if(i)i.qt++;else SC.push({pid:p.id,prod:p.nome,qt:1,preco:Number(p.preco)||0,mei:p.mei||""});scDesenha();scBusca()}
