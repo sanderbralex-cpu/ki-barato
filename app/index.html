@@ -459,12 +459,12 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.34 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.35 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
 <div class="msg" id="msg"></div>
-<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button><button class="big sec" id="doc-cli" type="button" style="display:none">👤 Dados do cliente</button><div id="doc-cliform" style="display:none;flex:1 1 100%;background:#fff;border-radius:10px;padding:8px 10px;text-align:left"><label>Nome do cliente</label><input id="dc-nome" autocomplete="off"><label>CPF</label><input id="dc-cpf" inputmode="numeric" autocomplete="off"><label>Endereço</label><input id="dc-end" autocomplete="off"><label>WhatsApp</label><input id="dc-zap" inputmode="tel" autocomplete="off"><button class="big" id="dc-ok" type="button">Salvar no recibo</button></div><p id="doc-drv" style="flex:1 1 100%;text-align:center;margin:4px 0;background:#fff;color:#1b3a2a;border-radius:10px;padding:6px 8px;font-size:15px"></p></div></div>
+<div class="docview" id="doc"><div class="papel" id="doc-papel"></div><div class="docbtns"><button class="big" id="doc-imp">🖨️ Imprimir</button><button class="big sec" id="doc-zap">📲 WhatsApp</button><button class="big sec" id="doc-fechar">Fechar</button><button class="big sec" id="doc-cli" type="button" style="display:none">👤 Dados do cliente</button><div id="doc-cliform" style="display:none;flex:1 1 100%;background:#fff;border-radius:10px;padding:8px 10px;text-align:left"><button class="big sec" id="dc-foto" type="button">📷 Foto do documento</button><input type="file" id="dc-arq" accept="image/*" capture="environment" style="display:none"><p class="muted" id="dc-st" style="margin:4px 0">RG, CNH ou conta de luz. A foto não fica guardada: o app só copia os dados.</p><label>Nome do cliente</label><input id="dc-nome" autocomplete="off"><label>CPF</label><input id="dc-cpf" inputmode="numeric" autocomplete="off"><label>Nascimento</label><input id="dc-nasc" inputmode="numeric" placeholder="DD/MM/AAAA" autocomplete="off"><label>Endereço</label><input id="dc-end" autocomplete="off"><label>WhatsApp</label><input id="dc-zap" inputmode="tel" autocomplete="off"><button class="big" id="dc-ok" type="button">Salvar no recibo</button></div><p id="doc-drv" style="flex:1 1 100%;text-align:center;margin:4px 0;background:#fff;color:#1b3a2a;border-radius:10px;padding:6px 8px;font-size:15px"></p></div></div>
 
 <script>
 "use strict";
@@ -778,12 +778,28 @@ function montarRecibo(vid){const v=D.vendas.find(x=>x.id===vid);if(!v){toast("Re
  const html=cabDoc(v.mei,"RECIBO",num)+corpo+`<p>${esc(D.cfg.cidade||"")}${D.cfg.cidade?", ":""}${fdata(v.data)}${v.hora?" às "+esc(v.hora):""}</p><div class="ass">${esc(meiNome(v.mei))}</div><p class="muted" style="text-align:center">Este recibo não substitui a nota fiscal.</p>`;
  return {html,txt:txt+`\n${fdata(v.data)} · ${meiNome(v.mei)}`,zap:cl.zap,v,num,valor:(v.sinal||v.recebimento)?Number(v.valor||0):tot,cliente:cl.nome||""}}
 function abrirRecibo(vid){const R=montarRecibo(vid);if(!R)return;mostrarDoc(R.html,R.txt,R.zap);DOC.vid=vid;$("#doc-cli").style.display="";guardarRecibo(R,true)}
-$("#doc-cli").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;const cl=cliDe(v);$("#dc-nome").value=cl.nome;$("#dc-cpf").value=cl.cpf?fmtCpf(cl.cpf):"";$("#dc-end").value=cl.end;$("#dc-zap").value=cl.zap;const f=$("#doc-cliform");f.style.display=f.style.display==="none"?"block":"none";if(f.style.display==="block")$("#dc-nome").focus()};
+$("#doc-cli").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;const cl=cliDe(v);$("#dc-nome").value=cl.nome;$("#dc-cpf").value=cl.cpf?fmtCpf(cl.cpf):"";$("#dc-end").value=cl.end;$("#dc-zap").value=cl.zap;$("#dc-nasc").value=((D.clientes.find(c=>c.id===v.cli)||D.clientes.find(c=>cl.nome&&c.nome===cl.nome)||{}).nasc)||"";$("#dc-st").textContent="RG, CNH ou conta de luz. A foto não fica guardada: o app só copia os dados.";const f=$("#doc-cliform");f.style.display=f.style.display==="none"?"block":"none";if(f.style.display==="block")$("#dc-nome").focus()};
 $("#dc-ok").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;const nome=$("#dc-nome").value.trim();if(!nome)return toast("Escreva o nome do cliente");
  const cpf=$("#dc-cpf").value.replace(/\D/g,"");if(cpf&&cpf.length===11&&typeof cpfOk==="function"&&!cpfOk(cpf)&&!confirm("Esse CPF parece ter um número errado. Guardar assim mesmo?"))return;
  let c=D.clientes.find(x=>x.nome.toLowerCase()===nome.toLowerCase());if(!c){c={id:id(),nome,zap:"",end:"",ref:"",lim:0,tipo:"",obs:"",cpf:""};D.clientes.push(c)}
- if(cpf)c.cpf=cpf;const en=$("#dc-end").value.trim();if(en)c.end=en;const zp=$("#dc-zap").value.trim();if(zp)c.zap=zp;
+ if(cpf)c.cpf=cpf;const en=$("#dc-end").value.trim();if(en)c.end=en;const zp=$("#dc-zap").value.trim();if(zp)c.zap=zp;const ns=$("#dc-nasc").value.trim();if(ns)c.nasc=ns;
  grupoDe(v).forEach(x=>{x.cli=c.id;x.cliNome=nome});save();toast("Dados do cliente guardados ✔");abrirRecibo(v.id)};
+
+/* v1.35: FOTO DO DOCUMENTO (Alex escolheu em 02/01/2027: "na hora, sem guardar a foto"). A foto é reduzida no aparelho,
+   vai ao script (acao "documento"), volta só com nome, CPF, nascimento e endereço, e some. Nada é salvo além do que ela confirmar. */
+$("#dc-foto").onclick=()=>$("#dc-arq").click();
+$("#dc-arq").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=t=>$("#dc-st").textContent=t;
+ const url=(D.cfg.nuvemUrl||"").trim();if(!url)return st("A planilha da loja não está ligada neste aparelho: avise o Alex.");
+ if(!navigator.onLine)return st("Sem internet agora. Escreva os dados à mão ou tente de novo depois.");
+ const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=async()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  let img=c.toDataURL("image/jpeg",0.85).split(",")[1];c.width=c.height=0;st("⏳ Lendo o documento…");
+  try{const r=await (await fetch(url,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"documento",aparelho:D.cfg.aparelho||"",mime:"image/jpeg",img})})).json();img=null;
+   if(r.ok&&r.doc_ok&&r.doc){const d=r.doc;if(!d.legivel)return st("❓ "+(d.aviso||"Não deu para ler. Tire a foto de novo, mais perto e sem reflexo."));
+    if(d.nome)$("#dc-nome").value=d.nome;if(d.cpf)$("#dc-cpf").value=d.cpf.replace(/\D/g,"");if(d.nascimento)$("#dc-nasc").value=d.nascimento;if(d.endereco)$("#dc-end").value=d.endereco;
+    st("✅ Li o documento. Confira os dados e toque em Salvar no recibo.")}
+   else if(r.ok&&!("doc_ok" in r))st("A planilha da nuvem precisa da versão nova do script (avise o Alex). Escreva os dados à mão.");
+   else st(({sem_chave:"A leitura automática ainda não foi ligada (avise o Alex). Escreva os dados à mão.",foto_invalida:"Não recebi a foto direito. Tente de novo."}[r.erro])||"O leitor não respondeu agora. Tente de novo ou escreva à mão.")}
+  catch(x){img=null;st("Sem conexão com a planilha agora. Escreva os dados à mão.")}};im.src=rd.result};rd.readAsDataURL(f)};
 /* v1.31: TODO RECIBO VAI PARA O DRIVE (pasta Ki-Barato informações → Recibos → AAAA-MM, em PDF, e aba recibos da planilha).
    Fica numa fila no aparelho e sobe quando houver internet; o mesmo recibo não sobe duas vezes. */
 const KREC="kibarato_recibos_fila";
