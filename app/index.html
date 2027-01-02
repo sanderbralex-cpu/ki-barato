@@ -270,14 +270,14 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 <!-- v1.0: AJUDA REMOTA -->
 <section id="falar">
  <div class="card"><h2>🎙️ Falar com o sistema</h2>
-  <p class="muted" style="font-size:17px">Explique do seu jeito: um produto que não está no app, um preço, uma venda que ficou no papel, uma dúvida. O Alex (com a ajuda do Claude) lê, arruma o app e responde aqui no Início.</p>
+  <p class="muted" style="font-size:17px">Explique do seu jeito: um produto que não está no app, um preço, uma venda que ficou no papel, uma dúvida. Pergunta escrita tem resposta na hora, aqui embaixo. Áudio e foto vão para o Alex (com a ajuda do Claude), que arruma o app e responde no Início.</p>
   <button class="big" id="fa-grava" style="background:#4a148c;font-size:24px">🎙️ Gravar áudio</button>
   <p id="fa-tempo" class="muted" style="font-size:20px"></p>
   <audio id="fa-ouvir" controls style="width:100%;display:none"></audio>
   <div class="row" style="margin-top:10px"><label class="big" style="background:#4a148c;color:#fff;text-align:center;cursor:pointer;font-size:22px">📷 Tirar foto<input type="file" accept="image/*" capture="environment" id="fa-cam" hidden></label><label class="big sec" style="text-align:center;cursor:pointer;font-size:20px">🖼️ Da galeria<input type="file" accept="image/*" multiple id="fa-gal" hidden></label></div>
   <p class="muted" style="font-size:16px;margin:4px 0 0">Foto de algo para mudar no app: uma etiqueta, um produto novo, um preço, a tela com problema. Escreva ou grave junto o que é.</p>
   <div id="fa-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-  <label style="margin-top:14px">Ou escreva aqui (dica: toque no 🎤 do teclado e fale, o celular escreve para você)</label>
+  <label style="margin-top:14px">Ou escreva aqui (dica: toque no 🎤 do teclado e fale, o celular escreve para você). Pergunta escrita é respondida na hora.</label>
   <textarea id="fa-txt" rows="4" style="width:100%;font-size:19px;box-sizing:border-box" placeholder="ex.: chegou luva preta tamanho G, 5 caixas, vender a 45 reais"></textarea>
   <button class="big" id="fa-enviar" style="display:none">✅ Enviar para o sistema</button>
   <p id="fa-st" class="muted" style="font-size:17px"></p>
@@ -459,7 +459,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.35 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.36 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -785,6 +785,24 @@ $("#dc-ok").onclick=()=>{const v=D.vendas.find(x=>x.id===DOC.vid);if(!v)return;c
  if(cpf)c.cpf=cpf;const en=$("#dc-end").value.trim();if(en)c.end=en;const zp=$("#dc-zap").value.trim();if(zp)c.zap=zp;const ns=$("#dc-nasc").value.trim();if(ns)c.nasc=ns;
  grupoDe(v).forEach(x=>{x.cli=c.id;x.cliNome=nome});save();toast("Dados do cliente guardados ✔");abrirRecibo(v.id)};
 
+
+/* v1.36: resumo dos dados do aparelho para a conversa ao vivo (sem CPF, sem endereço, sem chave Pix). */
+function resumoLoja(){const h=hoje(),sv=a=>a.reduce((x,v)=>x+Number(v.valor||0),0),L=[];const ini7=addDias(h,-6),mes=h.slice(0,7);
+ const vh=(D.vendas||[]).filter(v=>v.data===h),v7=(D.vendas||[]).filter(v=>v.data>=ini7&&v.data<=h),vm=(D.vendas||[]).filter(v=>String(v.data).slice(0,7)===mes);
+ const porForma=a=>Object.entries(a.reduce((o,v)=>(o[v.forma||"?"]=(o[v.forma||"?"]||0)+Number(v.valor||0),o),{})).map(([f,x])=>f+" "+brl(x)).join(", ");
+ L.push(`Hoje: ${fdata(h)} (${["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(h+"T12:00").getDay()]}).`);
+ L.push(`Vendas de hoje: ${vh.length}, total ${brl(sv(vh))}${vh.length?" ("+porForma(vh)+")":""}.`);
+ L.push(`Últimos 7 dias: ${v7.length} vendas, ${brl(sv(v7))}. Este mês: ${vm.length} vendas, ${brl(sv(vm))}.`);
+ const sh=(D.saidas||[]).filter(x=>x.data===h),sm=(D.saidas||[]).filter(x=>String(x.data).slice(0,7)===mes);L.push(`Saídas de dinheiro hoje: ${brl(sv(sh))}; no mês: ${brl(sv(sm))}.`);
+ L.push("\nÚltimas vendas (data | produto | qtde | valor | forma | frente):");(D.vendas||[]).slice(-25).forEach(v=>L.push(`${fdata(v.data)} | ${v.prod} | ${v.qt||1} | ${brl(v.valor)} | ${v.forma||""} | ${v.frente||""}`));
+ L.push("\nÚltimas saídas (data | o quê | valor | de onde):");(D.saidas||[]).slice(-12).forEach(x=>L.push(`${fdata(x.data)} | ${x.desc} | ${brl(x.valor)} | ${x.origem||""}`));
+ const ab=(D.contas||[]).filter(c=>!c.pago).sort((a,b)=>a.venc<b.venc?-1:1).slice(0,15);L.push("\nContas a pagar em aberto (vencimento | conta | valor):");ab.forEach(c=>L.push(`${fdata(c.venc)} | ${c.desc} | ${brl(c.valor)}${c.venc<h?" | ATRASADA":""}`));if(!ab.length)L.push("nenhuma");
+ const pa=(D.parcelas||[]).filter(p=>!p.pago),porCli={};pa.forEach(p=>{const c=(D.clientes||[]).find(x=>x.id===p.cli);const n=c?c.nome:"(cliente)";const o=porCli[n]=porCli[n]||{v:0,atr:0,prox:""};o.v+=Number(p.valor||0)-Number(p.valorPago||0);if(p.venc<h)o.atr+=Number(p.valor||0)-Number(p.valorPago||0);if(!o.prox||p.venc<o.prox)o.prox=p.venc});
+ L.push("\nCrediário (cliente | falta pagar | atrasado | próxima parcela):");Object.entries(porCli).forEach(([n,o])=>L.push(`${n} | ${brl(o.v)} | ${brl(o.atr)} | ${o.prox?fdata(o.prox):""}`));if(!pa.length)L.push("ninguém devendo");
+ const rs=(D.reservas||[]).filter(r=>!r.quitado&&r.status!=="entregue");if(rs.length){L.push("\nReservas/vendas guardadas em aberto:");rs.slice(0,10).forEach(r=>L.push(`${r.cliNome||""} | ${r.prod||""} | ${brl(r.total||r.valor||0)}`))}
+ L.push("\nProdutos (nome | frente | preço de venda | estoque | custo):");(D.prods||[]).slice(0,500).forEach(p=>L.push(`${p.nome} | ${p.frente||""} | ${p.preco?brl(p.preco):"sem preço"} | ${p.qt==null?"":p.qt} | ${p.custo?brl(p.custo):""}`));
+ return L.join("\n")}
+function histConversa(){const f=(D.falas||[]).filter(x=>x.vivo).slice(-3),r=(D.recados||[]).filter(x=>x.vivo).slice(-3);return f.map((x,i)=>({p:x.txt,r:(r[i]||{}).msg||""})).filter(x=>x.r)}
 /* v1.35: FOTO DO DOCUMENTO (Alex escolheu em 02/01/2027: "na hora, sem guardar a foto"). A foto é reduzida no aparelho,
    vai ao script (acao "documento"), volta só com nome, CPF, nascimento e endereço, e some. Nada é salvo além do que ela confirmar. */
 $("#dc-foto").onclick=()=>$("#dc-arq").click();
@@ -1529,7 +1547,17 @@ $("#fa-grava").onclick=async()=>{
   FA.rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(FA.timer);const bl=new Blob(FA.partes,{type:FA.rec.mimeType||"audio/webm"});const rd=new FileReader();rd.onload=()=>{FA.audio={mime:(bl.type||"audio/webm").split(";")[0],ext:/mp4/.test(bl.type)?"m4a":"webm",b64:String(rd.result).split(",")[1]};$("#fa-ouvir").src=URL.createObjectURL(bl);$("#fa-ouvir").style.display="";$("#fa-grava").textContent="🎙️ Gravar de novo";$("#fa-tempo").textContent="Áudio pronto. Ouça se quiser e toque em Enviar.";faPronto()};rd.readAsDataURL(bl)};
   FA.rec.start();FA.t0=Date.now();$("#fa-grava").textContent="⏹️ Parar e guardar";FA.timer=setInterval(()=>{const s=Math.round((Date.now()-FA.t0)/1000);$("#fa-tempo").textContent="🔴 Gravando… "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=180)FA.rec.stop()},500)}
  catch(e){toast("O celular não deixou usar o microfone. Toque em Permitir quando ele perguntar.")}};
-$("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.audio&&!txt&&!FA.fotos.length)return;const fila=filaFotos(),dt=new Date(),b=D.cfg.aparelho+"-"+dt.getTime().toString(36),base={data:hoje(),hora:dt.toTimeString().slice(0,5),valor:"",obs:txt.slice(0,40)};
+$("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.audio&&!txt&&!FA.fotos.length)return;
+ /* v1.36: CONVERSA AO VIVO. Só texto (escrito ou ditado no teclado), com internet e planilha ligada. Se falhar, segue o caminho antigo (vai para o Alex). */
+ const urlV=(D.cfg.nuvemUrl||"").trim();
+ if(txt&&!FA.audio&&!FA.fotos.length&&urlV&&navigator.onLine&&!$("#fa-enviar").disabled){$("#fa-enviar").disabled=true;$("#fa-st").textContent="⏳ Pensando na resposta…";
+  try{const r=await (await fetch(urlV,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"conversa",aparelho:D.cfg.aparelho||"",pergunta:txt,resumo:resumoLoja(),historico:histConversa()})})).json();
+   if(r.ok&&r.conversa_ok&&r.resposta){const dt=new Date(),hr=dt.toTimeString().slice(0,5);(D.falas=D.falas||[]).push({data:hoje(),hora:hr,audio:false,fotos:0,txt,vivo:true});(D.recados=D.recados||[]).push({id:id(),data:hoje(),hora:hr,msg:r.resposta,lido:hoje(),vivo:true});
+    if(r.pedido_ajuste){const b=D.cfg.aparelho+"-"+dt.getTime().toString(36),fila=filaFotos();fila.push({data:hoje(),hora:hr,valor:"",obs:txt.slice(0,40),fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});salvaFila(fila);enviarFotos(false)}
+    save();$("#fa-txt").value="";faPronto();renderFalas();$("#fa-st").textContent=r.pedido_ajuste?"✔ Respondido aqui embaixo. O pedido de mudança também foi para o Alex.":"✔ Resposta aqui embaixo, em Nossa conversa.";$("#fa-enviar").disabled=false;$("#fa-conversa").scrollIntoView({behavior:"smooth"});return}}
+  catch(e){}
+  $("#fa-enviar").disabled=false}
+const fila=filaFotos(),dt=new Date(),b=D.cfg.aparelho+"-"+dt.getTime().toString(36),base={data:hoje(),hora:dt.toTimeString().slice(0,5),valor:"",obs:txt.slice(0,40)};
  if(FA.audio)fila.push({...base,fid:b+"-a",tipo:"audio",mime:FA.audio.mime,ext:FA.audio.ext,b64:FA.audio.b64});
  if(txt)fila.push({...base,fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});
  FA.fotos.forEach((x,i)=>fila.push({...base,fid:b+"-f"+i,tipo:"ajuste",mime:x.mime,ext:x.ext,b64:x.b64}));
@@ -1539,7 +1567,7 @@ $("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.aud
 let FA_N=15;const linkar=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${u}</a>`);
 function renderFalas(){
  const TF={pago:"Paguei",recebi:"Recebi",boleto:"Boleto",outro:"Outro",mercadoria:"Mercadoria",vendi:"Vendi"};
- const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,nf:f.fotos||0,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.fotosEnv||[]).filter(f=>f.tipo!=="ajuste").map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",foto:f,txt:"",k:"2"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
+ const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,nf:f.fotos||0,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.fotosEnv||[]).filter(f=>!["ajuste","recado","audio"].includes(f.tipo)).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",foto:f,txt:"",k:"2"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
   .sort((a,b)=>(b.data+b.hora+b.k).localeCompare(a.data+a.hora+a.k));
  const ver=it.slice(0,FA_N);
  $("#fa-lista").innerHTML=ver.length?ver.map(x=>x.de==="voce"
