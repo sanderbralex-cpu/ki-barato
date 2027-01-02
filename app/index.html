@@ -269,8 +269,9 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
 </section>
 <!-- v1.0: AJUDA REMOTA -->
 <section id="falar">
- <div class="card"><h2>🎙️ Falar com o sistema</h2>
-  <p class="muted" style="font-size:17px">Explique do seu jeito: um produto que não está no app, um preço, uma venda que ficou no papel, uma dúvida. Pergunta escrita tem resposta na hora, aqui embaixo. Áudio e foto vão para o Alex (com a ajuda do Claude), que arruma o app e responde no Início.</p>
+<div class="card" id="fa-conversa"><h2>💬 Nossa conversa</h2><p class="muted" style="font-size:16px;margin:0 0 6px">Igual ao WhatsApp: o mais novo fica embaixo. Para responder uma mensagem, toque em ↩️ Responder nela.</p><div id="fa-caixa" style="max-height:62vh;overflow-y:auto;background:#FAF7F0;border-radius:12px;padding:4px 8px"><button class="big sec" id="fa-mais" style="display:none;font-size:16px">⬆️ Ver mensagens mais antigas</button><div id="fa-lista"></div></div></div>
+ <div class="card" id="fa-compor"><h3>✍️ Escrever, gravar ou mandar foto</h3>
+  <p class="muted" style="font-size:17px">Explique do seu jeito: um produto que não está no app, um preço, uma venda que ficou no papel, uma dúvida. Pergunta escrita tem resposta na hora, na conversa logo acima. Áudio e foto vão para o Alex (com a ajuda do Claude), que arruma o app e responde na conversa.</p>
   <button class="big" id="fa-grava" style="background:#4a148c;font-size:24px">🎙️ Gravar áudio</button>
   <p id="fa-tempo" class="muted" style="font-size:20px"></p>
   <audio id="fa-ouvir" controls style="width:100%;display:none"></audio>
@@ -282,7 +283,6 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <button class="big" id="fa-enviar" style="display:none">✅ Enviar para o sistema</button>
   <p id="fa-st" class="muted" style="font-size:17px"></p>
  </div>
- <div class="card" id="fa-conversa"><h3>💬 Nossa conversa</h3><p class="muted" style="font-size:16px">Tudo o que você mandou e todas as respostas ficam guardados aqui, inteiros. O mais novo fica em cima.</p><div id="fa-lista"></div><button class="big sec" id="fa-mais" style="display:none">Ver mensagens mais antigas</button></div>
 </section>
 <section id="fotos">
  <div class="card"><h2>📷 Foto de um papel</h2><p class="muted" style="font-size:17px">1. Diga o que é. 2. Tire a foto (ou escolha da galeria). 3. Toque em Enviar. A foto vai para a pasta da loja no Drive (a mesma onde você já manda os papéis). O sistema lê a foto e mostra no Início o que entendeu: você confere e toca em ✔.</p>
@@ -459,7 +459,7 @@ body.simples label{font-size:18px}body.simples .big{font-size:22px;padding:18px 
   <label>Limite do crediário (% dos produtos e do capital; combinado: 30 a 40)</label><input id="a-credlim" type="number" min="0" max="100" step="1">
   <button class="big sec" id="a-salvar">Salvar ajustes</button>
   <label>Frentes / nichos da loja (separadas por vírgula)</label><input id="a-frentes">
-  <p class="muted">Versão 1.36 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
+  <p class="muted">Versão 1.37 · protótipo · funciona sem internet. Recibo e orçamento saem prontos; a nota fiscal sai como pré-nota e é emitida no app Nota Fiscal Fácil (SEFA-PA) ou, para serviço, no emissor NFS-e.</p>
  </div>
 </section>
 </main>
@@ -1092,7 +1092,7 @@ const toISO=v=>{if(!v)return"";v=String(v).trim();const m=v.match(/^(\d{1,2})\/(
 const validadeProd=p=>toISO((p.extras&&p.extras["Validade"])||p.validade);
 const vencStatus=p=>{if(!p||p.retirado)return "";const v=validadeProd(p);if(!v)return "";return v<hoje()?"vencido":v<=em30()?"vencendo":""};
 const em30=()=>{const d=new Date();d.setDate(d.getDate()+30);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function irPara(sec){tirarFoco();document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===sec));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===sec));render();window.scrollTo(0,0)}
+function irPara(sec){tirarFoco();document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===sec));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===sec));render();window.scrollTo(0,0);if(sec==="falar")setTimeout(()=>faFim(true),60)}
 function abrirFrente(n){FRENTE=n;$("#f-busca").value="";irPara("frente")}
 function frenteDados(n,h){const mm=h.slice(0,7);const vs=D.vendas.filter(v=>!v.recebimento&&(v.frente||"Loja geral")===n);const ps=D.prods.filter(p=>(p.frente||"Loja geral")===n);
  const lim=em30();const venc=ps.filter(p=>vencStatus(p));const docs=(D.docs||[]).filter(d=>d.frente===n);const docsV=docs.filter(d=>d.val&&d.val<=lim);
@@ -1548,38 +1548,52 @@ $("#fa-grava").onclick=async()=>{
   FA.rec.start();FA.t0=Date.now();$("#fa-grava").textContent="⏹️ Parar e guardar";FA.timer=setInterval(()=>{const s=Math.round((Date.now()-FA.t0)/1000);$("#fa-tempo").textContent="🔴 Gravando… "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=180)FA.rec.stop()},500)}
  catch(e){toast("O celular não deixou usar o microfone. Toque em Permitir quando ele perguntar.")}};
 $("#fa-enviar").onclick=async()=>{const txt=$("#fa-txt").value.trim();if(!FA.audio&&!txt&&!FA.fotos.length)return;
+ /* v1.37: resposta a uma mensagem (↩️ Responder). A fala guarda qual mensagem respondeu; o texto enviado leva o contexto. */
+ const rRef=FA_RESP?(D.recados||[]).find(y=>y.id===FA_RESP):null;FA_RESP=null;const txtE=rRef&&txt?"Respondendo à mensagem do sistema de "+fdata(rRef.data)+(rRef.hora?" "+rRef.hora:"")+" («"+String(rRef.msg).slice(0,300)+"»): "+txt:txt;const respId=rRef?rRef.id:"";
  /* v1.36: CONVERSA AO VIVO. Só texto (escrito ou ditado no teclado), com internet e planilha ligada. Se falhar, segue o caminho antigo (vai para o Alex). */
  const urlV=(D.cfg.nuvemUrl||"").trim();
  if(txt&&!FA.audio&&!FA.fotos.length&&urlV&&navigator.onLine&&!$("#fa-enviar").disabled){$("#fa-enviar").disabled=true;$("#fa-st").textContent="⏳ Pensando na resposta…";
-  try{const r=await (await fetch(urlV,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"conversa",aparelho:D.cfg.aparelho||"",pergunta:txt,resumo:resumoLoja(),historico:histConversa()})})).json();
-   if(r.ok&&r.conversa_ok&&r.resposta){const dt=new Date(),hr=dt.toTimeString().slice(0,5);(D.falas=D.falas||[]).push({data:hoje(),hora:hr,audio:false,fotos:0,txt,vivo:true});(D.recados=D.recados||[]).push({id:id(),data:hoje(),hora:hr,msg:r.resposta,lido:hoje(),vivo:true});
-    if(r.pedido_ajuste){const b=D.cfg.aparelho+"-"+dt.getTime().toString(36),fila=filaFotos();fila.push({data:hoje(),hora:hr,valor:"",obs:txt.slice(0,40),fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});salvaFila(fila);enviarFotos(false)}
-    save();$("#fa-txt").value="";faPronto();renderFalas();$("#fa-st").textContent=r.pedido_ajuste?"✔ Respondido aqui embaixo. O pedido de mudança também foi para o Alex.":"✔ Resposta aqui embaixo, em Nossa conversa.";$("#fa-enviar").disabled=false;$("#fa-conversa").scrollIntoView({behavior:"smooth"});return}}
+  try{const r=await (await fetch(urlV,{method:"POST",body:JSON.stringify({chave:D.cfg.nuvemChave||"",acao:"conversa",aparelho:D.cfg.aparelho||"",pergunta:txtE,resumo:resumoLoja(),historico:histConversa()})})).json();
+   if(r.ok&&r.conversa_ok&&r.resposta){const dt=new Date(),hr=dt.toTimeString().slice(0,5);(D.falas=D.falas||[]).push({data:hoje(),hora:hr,audio:false,fotos:0,txt,vivo:true,resp:respId});(D.recados=D.recados||[]).push({id:id(),data:hoje(),hora:hr,msg:r.resposta,lido:hoje(),vivo:true});
+    if(r.pedido_ajuste){const b=D.cfg.aparelho+"-"+dt.getTime().toString(36),fila=filaFotos();fila.push({data:hoje(),hora:hr,valor:"",obs:txt.slice(0,40),fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txtE)))});salvaFila(fila);enviarFotos(false)}
+    save();$("#fa-txt").value="";faPronto();renderFalas();$("#fa-st").textContent=r.pedido_ajuste?"✔ Respondido na conversa, logo acima. O pedido de mudança também foi para o Alex.":"✔ A resposta está na conversa, logo acima.";$("#fa-enviar").disabled=false;faFim();return}}
   catch(e){}
   $("#fa-enviar").disabled=false}
 const fila=filaFotos(),dt=new Date(),b=D.cfg.aparelho+"-"+dt.getTime().toString(36),base={data:hoje(),hora:dt.toTimeString().slice(0,5),valor:"",obs:txt.slice(0,40)};
  if(FA.audio)fila.push({...base,fid:b+"-a",tipo:"audio",mime:FA.audio.mime,ext:FA.audio.ext,b64:FA.audio.b64});
- if(txt)fila.push({...base,fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txt)))});
+ if(txt)fila.push({...base,fid:b+"-t",tipo:"recado",mime:"text/plain",ext:"txt",b64:btoa(unescape(encodeURIComponent(txtE)))});
  FA.fotos.forEach((x,i)=>fila.push({...base,fid:b+"-f"+i,tipo:"ajuste",mime:x.mime,ext:x.ext,b64:x.b64}));
- if(!salvaFila(fila))return;(D.falas=D.falas||[]).push({data:hoje(),hora:base.hora,audio:!!FA.audio,fotos:FA.fotos.length,txt});save();
+ if(!salvaFila(fila))return;(D.falas=D.falas||[]).push({data:hoje(),hora:base.hora,audio:!!FA.audio,fotos:FA.fotos.length,txt,resp:respId});save();
  FA.audio=null;FA.fotos=[];faPrev();$("#fa-txt").value="";$("#fa-ouvir").style.display="none";$("#fa-grava").textContent="🎙️ Gravar áudio";$("#fa-tempo").textContent="";faPronto();
- $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado. A resposta aparece no Início e fica guardada em Nossa conversa, aqui embaixo.";renderFalas()};
-let FA_N=15;const linkar=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${u}</a>`);
+ $("#fa-st").textContent="Guardado. Enviando…";await enviarFotos(true);$("#fa-st").textContent=filaFotos().some(x=>x.fid.startsWith(b))?"Sem internet agora: vai sozinho quando a rede voltar.":"✔ Enviado para o Alex. A resposta aparece no Início e aqui na conversa.";renderFalas();faFim()};
+let FA_N=15,FA_RESP=null;function faFim(soCaixa){const c=$("#fa-caixa");if(c)c.scrollTop=c.scrollHeight;if(!soCaixa){const k=$("#fa-conversa");if(k&&k.offsetParent)k.scrollIntoView({behavior:"smooth",block:"start"})}}
+const linkar=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${u}</a>`);
 function renderFalas(){
  const TF={pago:"Paguei",recebi:"Recebi",boleto:"Boleto",outro:"Outro",mercadoria:"Mercadoria",vendi:"Vendi"};
- const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,nf:f.fotos||0,txt:f.txt||"",k:"0"+String(i).padStart(5,"0")})),...(D.fotosEnv||[]).filter(f=>!["ajuste","recado","audio"].includes(f.tipo)).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",foto:f,txt:"",k:"2"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
-  .sort((a,b)=>(b.data+b.hora+b.k).localeCompare(a.data+a.hora+a.k));
- const ver=it.slice(0,FA_N);
- $("#fa-lista").innerHTML=ver.length?ver.map(x=>x.de==="voce"
-  ?`<div style="margin:10px 0 10px 12%;background:#E8F5E9;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">Você · ${fdata(x.data)} ${x.hora}</p>${x.audio?'<p style="margin:0;font-size:18px">🎙️ mandou um áudio</p>':""}${x.nf?`<p style="margin:0;font-size:18px">📷 mandou ${x.nf>1?x.nf+" fotos":"uma foto"}</p>`:""}${x.foto?`<p style="margin:0;font-size:18px">📷 mandou uma foto (${esc(TF[x.foto.tipo]||x.foto.tipo||"")}${x.foto.valor?" · "+esc(x.foto.valor):""}${x.foto.obs?" · "+esc(x.foto.obs):""})</p><p style="margin:4px 0 0;font-weight:bold">${x.foto.lida==="ok"?"✅ O sistema leu e lançou":x.foto.lida==="nao"?"❓ O sistema não entendeu: veja a resposta":"⏳ Esperando o sistema ler"}</p>`:""}${x.txt?`<p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p>`:""}</div>`
-  :`<div style="margin:10px 12% 10px 0;background:#F3E5F5;border:2px solid #4a148c;border-radius:14px;padding:10px 12px"><p class="muted" style="margin:0 0 4px">💬 Sistema · ${fdata(x.data)} ${x.hora}${x.lido?"":" · <b>novo</b>"}</p><p style="margin:0;font-size:18px;white-space:pre-line">${linkar(x.txt)}</p><button class="big sec" style="margin-top:8px;font-size:17px" data-rcresp="${x.id}">↩️ Responder ou pedir ajuste</button></div>`).join(""):'<p class="muted">Ainda não tem conversa. Grave um áudio ou escreva acima.</p>';
+ const it=[...(D.falas||[]).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",audio:f.audio,nf:f.fotos||0,txt:f.txt||"",resp:f.resp||"",k:"0"+String(i).padStart(5,"0")})),...(D.fotosEnv||[]).filter(f=>!["ajuste","recado","audio"].includes(f.tipo)).map((f,i)=>({de:"voce",data:f.data,hora:f.hora||"",foto:f,txt:"",k:"2"+String(i).padStart(5,"0")})),...(D.recados||[]).map((r,i)=>({de:"sis",data:r.data,hora:r.hora||"",txt:r.msg,id:r.id,lido:r.lido,k:"1"+String(i).padStart(5,"0")}))]
+  .sort((a,b)=>(a.data+a.hora+a.k).localeCompare(b.data+b.hora+b.k));
+ const ver=it.slice(-FA_N),ontem=addDias(hoje(),-1);let dia="";
+ const diaTxt=d=>d===hoje()?"Hoje":d===ontem?"Ontem":fdata(d);
+ const cita=id=>{const q=(D.recados||[]).find(y=>y.id===id);return q?`<div style="border-left:4px solid #4a148c;background:#fff;border-radius:6px;padding:4px 8px;margin:0 0 6px;font-size:15px;color:#555">↩️ Respondendo ao sistema: ${esc(String(q.msg).slice(0,90))}${String(q.msg).length>90?"…":""}</div>`:""};
+ $("#fa-lista").innerHTML=ver.length?ver.map(x=>{let sep="";if(x.data!==dia){dia=x.data;sep=`<p style="text-align:center;margin:12px 0 4px"><span style="background:#e0dccf;border-radius:10px;padding:3px 12px;font-size:15px">${diaTxt(x.data)}</span></p>`}
+  return sep+(x.de==="voce"
+  ?`<div style="margin:8px 0 8px 14%;background:#DCF8C6;border-radius:14px;padding:8px 12px">${x.resp?cita(x.resp):""}${x.audio?'<p style="margin:0;font-size:18px">🎙️ mandou um áudio</p>':""}${x.nf?`<p style="margin:0;font-size:18px">📷 mandou ${x.nf>1?x.nf+" fotos":"uma foto"}</p>`:""}${x.foto?`<p style="margin:0;font-size:18px">📷 mandou uma foto (${esc(TF[x.foto.tipo]||x.foto.tipo||"")}${x.foto.valor?" · "+esc(x.foto.valor):""}${x.foto.obs?" · "+esc(x.foto.obs):""})</p><p style="margin:4px 0 0;font-weight:bold">${x.foto.lida==="ok"?"✅ O sistema leu e lançou":x.foto.lida==="nao"?"❓ O sistema não entendeu: veja a resposta":"⏳ Esperando o sistema ler"}</p>`:""}${x.txt?`<p style="margin:0;font-size:18px;white-space:pre-line">${esc(x.txt)}</p>`:""}<p class="muted" style="margin:2px 0 0;text-align:right;font-size:14px">Você · ${x.hora}</p></div>`
+  :`<div style="margin:8px 14% 8px 0;background:#fff;border:2px solid #4a148c;border-radius:14px;padding:8px 12px" id="rc-${x.id}"><p class="muted" style="margin:0 0 4px;font-size:14px">💬 Sistema · ${x.hora}${x.lido?"":" · <b style='color:#c62828'>nova</b>"}</p><p style="margin:0;font-size:18px;white-space:pre-line">${linkar(x.txt)}</p><button class="sec" style="margin-top:8px;font-size:17px;padding:8px 14px;border-radius:10px" data-rcresp="${x.id}">↩️ Responder</button><div class="fa-rbox"></div></div>`)}).join(""):'<p class="muted">Ainda não tem conversa. Escreva, grave um áudio ou mande uma foto aqui embaixo.</p>';
  $("#fa-mais").style.display=it.length>FA_N?"":"none";
- document.querySelectorAll("[data-rcresp]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rcresp);const t=$("#fa-txt");t.value="Sobre a resposta de "+fdata(x.data)+(x.hora?" "+x.hora:"")+": ";faPronto();t.scrollIntoView({behavior:"smooth",block:"center"});t.focus()});
+ document.querySelectorAll("[data-rcresp]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".fa-rbox").forEach(x=>x.innerHTML="");const bx=b.parentNode.querySelector(".fa-rbox");
+  bx.innerHTML=`<textarea rows="3" style="width:100%;font-size:19px;box-sizing:border-box;margin-top:8px" placeholder="Escreva a sua resposta (ou toque no 🎤 do teclado e fale)"></textarea><div class="row" style="margin-top:6px"><button class="big" style="font-size:19px" data-rcenv>✅ Enviar resposta</button><button class="big sec" style="font-size:17px" data-rccanc>Cancelar</button></div><p class="muted fa-rst" style="margin:4px 0 0"></p>`;
+  const t=bx.querySelector("textarea");t.focus();t.scrollIntoView({behavior:"smooth",block:"center"});
+  bx.querySelector("[data-rccanc]").onclick=()=>{bx.innerHTML=""};
+  bx.querySelector("[data-rcenv]").onclick=async ev=>{const v=t.value.trim();if(!v){t.focus();return}ev.target.disabled=true;bx.querySelector(".fa-rst").textContent="⏳ Enviando…";
+   const x=D.recados.find(y=>y.id===b.dataset.rcresp);if(x&&!x.lido)x.lido=hoje();
+   FA_RESP=b.dataset.rcresp;$("#fa-txt").value=v;faPronto();await $("#fa-enviar").onclick();renderFalas();faFim()}});
+ faFim(true);
  const r=(D.recados||[]).filter(x=>!x.lido);$("#i-recados").style.display=r.length?"":"none";
- $("#i-recados").innerHTML=r.length?`<h2>💬 Resposta do sistema</h2>`+r.map(x=>`<p style="font-size:19px;white-space:pre-line">${linkar(x.msg)}</p><p class="muted">${fdata(x.data)} ${x.hora||""}</p><button class="big sec" data-rclido="${x.id}">👍 Entendi (fica guardado na conversa)</button>`).join("")+`<button class="big sec" id="i-rc-conversa">💬 Ver a conversa toda</button>`:"";
- const bc=$("#i-rc-conversa");if(bc)bc.onclick=()=>{focar("falar");setTimeout(()=>$("#fa-conversa").scrollIntoView({behavior:"smooth"}),50)};
+ $("#i-recados").innerHTML=r.length?`<h2>💬 Resposta do sistema</h2>`+r.map(x=>`<p style="font-size:19px;white-space:pre-line">${linkar(x.msg)}</p><p class="muted">${fdata(x.data)} ${x.hora||""}</p><div class="row"><button class="big" style="background:#4a148c" data-rcir="${x.id}">↩️ Responder</button><button class="big sec" data-rclido="${x.id}">👍 Entendi</button></div>`).join("")+`<button class="big sec" id="i-rc-conversa">💬 Ver a conversa toda</button>`:"";
+ const bc=$("#i-rc-conversa");if(bc)bc.onclick=()=>{focar("falar");setTimeout(()=>faFim(),80)};
+ document.querySelectorAll("[data-rcir]").forEach(b=>b.onclick=()=>{const rid=b.dataset.rcir;focar("falar");FA_N=Math.max(FA_N,15);renderFalas();setTimeout(()=>{let bt=document.querySelector(`[data-rcresp="${rid}"]`);if(!bt){FA_N=999;renderFalas();bt=document.querySelector(`[data-rcresp="${rid}"]`)}const c=$("#fa-caixa"),m=$("#rc-"+rid);if(m&&c)c.scrollTop=m.offsetTop-c.offsetTop-10;if(bt)bt.click()},120)});
  document.querySelectorAll("[data-rclido]").forEach(b=>b.onclick=()=>{const x=D.recados.find(y=>y.id===b.dataset.rclido);if(x)x.lido=hoje();save();renderFalas();toast("Guardado. Para ler de novo: 🎙️ Falar com o sistema → Nossa conversa.")})}
-$("#fa-mais").onclick=()=>{FA_N+=15;renderFalas()};
+$("#fa-mais").onclick=()=>{FA_N+=15;renderFalas();$("#fa-caixa").scrollTop=0};
 IMP.recado=(rows)=>{D.recados=D.recados||[];rows.forEach(r=>{const m=(r.mensagem||r.msg||"").trim();const fo=String(r.foto||"").trim();if(fo)(D.fotosEnv||[]).forEach(f=>{if(f.arquivo===fo||(fo.startsWith(f.data)&&fo.includes(String(f.hora||"").replace(":","h"))))f.lida=/n[aã]o/i.test(r.situacao||"")?"nao":"ok"});if(m&&!D.recados.some(x=>x.msg===m))D.recados.push({id:id(),data:hoje(),hora:new Date().toTimeString().slice(0,5),msg:m,lido:null})});save();renderFalas()};
 /* v1.28: LOTE "venda" (Alex, 26/12). Uma venda combinada que chegou pelo Falar com o sistema (áudio/foto) entra pronta:
    cliente (com CPF e endereço para recibo/nota), venda no crediário com entrada e parcelas nas datas e valores combinados, caso a caso.
